@@ -3,6 +3,7 @@
 **Author:** Mustafa Ahmed, Independent Researcher  
 **ORCID:** [0009-0006-7874-8328](https://orcid.org/0009-0006-7874-8328)  
 **Repository:** [https://github.com/mustafa-sec/sceb-verified-scaling](https://github.com/mustafa-sec/sceb-verified-scaling)  
+**Zenodo DOI (`v1.0.0`):** [10.5281/zenodo.24852029](https://doi.org/10.5281/zenodo.24852029) (Concept DOI: [10.5281/zenodo.24852028](https://doi.org/10.5281/zenodo.24852028))  
 **Paper:** [paper/main.pdf](paper/main.pdf)  
 **Formal Verification:** Pure Lean 4.36.0 (`lean/SCEBTheory.lean`, `Init`-only, zero Mathlib, zero `sorry`, standard Lean axioms only: `propext`, `Classical.choice`, `Quot.sound`, zero custom axioms)
 

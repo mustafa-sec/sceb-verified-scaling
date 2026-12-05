@@ -9,4 +9,7 @@ authors:
     orcid: "https://orcid.org/0009-0006-7874-8328"
 repository-code: "https://github.com/mustafa-sec/sceb-verified-scaling"
 url: "https://github.com/mustafa-sec/sceb-verified-scaling"
+version: "1.0.0"
+date-released: "2026-12-04"
+doi: "10.5281/zenodo.24852029"
 license: MIT
