@@ -1,0 +1,294 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\title{\textbf{Execution-Guided Entropy-Pruned Test-Time Scaling with Clean-Slate Budget-Forced Reasoning}}
+
+\author{
+  \textbf{Mustafa Ahmed}\\
+  Independent Researcher $\cdot$ ORCID: \href{https://orcid.org/0009-0006-7874-8328}{0009-0006-7874-8328}\\
+  \small Code, Lean 4 Proofs, and Artifacts: \url{https://github.com/mustafa-sec/sceb-verified-scaling}
+}
+
+\date{December 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Test-time scaling for code generation and mathematical reasoning exhibits two symmetric inefficiencies in practice. Uniform non-thinking sampling methods such as Best-of-$N$, Majority Voting, and CodeT spend $8\times$ to $18\times$ generated tokens on easy problems while remaining bounded by mode collapse on hard problems. Conversely, unconditional reasoning models suffer an overthinking cliff under fixed token caps and frequently degrade solutions that a short fast draft already solved. We introduce \textbf{SCEB-BF} (Speculative-Counterexample Execution-Pruned Branching with Clean-Slate Budget-Forced Reasoning), a test-time allocation framework whose candidate selection and unsupervised quantile calibration never read hidden grades, backed by exact generated-token accounting (excluding input/prefill tokens) and a kernel-verified Lean 4.36.0 formalization (ten named theorems across five groups, zero \texttt{sorry}, standard Lean axioms only: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, with zero custom axioms). Evaluated across 384 unmodified problems spanning three benchmarks (HumanEval-164, MBPP-Sanitized-120, and GSM8K-100) on \texttt{Qwen3-1.7B-4bit}, SCEB-BF combines a speculative fast draft, a zero-token log-probability and public execution gate, Tier-1 fast counterexample repair, and Tier-2 clean-slate budget-forced reasoning with optional differential trace disambiguation. On full unmodified HumanEval-164, \texttt{SCEB-BF PubOnly} outperforms CodeT ($N=8$) at $4.02\times$ fewer generated tokens (63.41\% vs.\ 61.59\%, 203.9 vs.\ 818.9 mean tokens), \texttt{SCEB-BF Max} reaches 68.29\% at 468.1 tokens ($p=0.0266$ vs.\ CodeT-8 at $1.75\times$ fewer tokens, $p<0.0001$ vs.\ Budget-Forced Always-Thinking at $1.22\times$ more tokens), and \texttt{SCEB-BF Lite} beats CodeT ($N=16$) by +7.50 pp at $5.64\times$ fewer generated tokens on the overlapping 40-problem pilot. On independent MBPP-Sanitized-120, \texttt{SCEB-BF Lite} achieves 66.67\% Pass@1 at 262.1 tokens ($2.40\times$ fewer tokens and +4.17 pp over BoN-PubMV-8, $1.50\times$ fewer and +2.50 pp over Budget-Forced Always-Thinking, $p=0.0010$ over greedy), while disabling Tier-1 fast repair reaches 67.50\% (81/120) at 294.5 tokens. Comparing clean-slate versus buggy-code-anchored reasoning prompt configurations under the same $256+224$ cap on HumanEval-164, post-attempt pass rates across all 42 public-test failures are 35.7\% (15/42) vs.\ 11.9\% (5/42), while true fixes among the 40 initially hidden-wrong drafts are 32.5\% (13/40) vs.\ 7.5\% (3/40, $4.33\times$, exact McNemar +11/-1, $p=0.00635$, end-to-end +6.71 pp, +11/-0, $p=0.0010$). On MBPP-Sanitized-120, the same comparison yields 27.5\% (11/40) vs.\ 20.0\% (8/40, +5/-2, $p=0.4531$), giving pooled $p=0.0044$ on coding public failures ($N=82$ post-attempt, $N=80$ initially hidden-wrong) and $p=0.0013$ end-to-end ($N=284$). On unmodified GSM8K-100 (which had no anchoring arm), \texttt{Math-SCEB-Gate60} matches Budget-Forced Always-Thinking at $1.20\times$ fewer tokens and beats Self-Consistency Maj@8 at $3.73\times$ fewer tokens, while \texttt{Math-SCEB-Opt40} attains 75.0\% at 354.4 mean tokens (+10.0 pp over greedy, $p=0.0414$, +4.0 pp over Maj@8 at $3.12\times$ fewer tokens).
+\end{abstract}
+
+\section{Introduction}
+
+Scaling inference-time compute has emerged as a primary lever for improving code generation and mathematical reasoning in open-weight language models \citep{wang2023selfconsistency,chen2023codet,snell2024scaling,muennighoff2025s1,qwen2025qwen3}. Despite rapid progress, standard deployment strategies allocate generated tokens far from the empirical Pareto frontier.
+
+First, uniform sampling methods including Best-of-$N$, behavioral majority voting, and dual-execution test consensus \citep{chen2023codet} spend identical budgets on trivial and difficult tasks. When a fast greedy draft already solves 55\% to 65\% of problems in roughly 65 to 140 generated tokens, uniform $N=8$ or $N=16$ sampling spends the bulk of its generated tokens re-solving easy instances while remaining vulnerable to shared mode-collapsed failure modes on hard instances.
+
+Second, unconditional reasoning models that emit explicit chain-of-thought traces (\texttt{<think>} \ldots{} \texttt{</think>}) introduce two distinct failure mechanisms under practical inference budgets. Under unconstrained decoding with a 1,024-token ceiling on HumanEval/0..39, \texttt{Qwen3-1.7B-4bit} fails to close \texttt{</think>} on 33 of 40 problems (82.5\%), dropping Pass@1 to 15.0\% at 985.1 mean tokens (an \emph{overthinking cliff}). Enforcing a hard thinking cap via budget-forced \texttt{</think>} injection \citep{muennighoff2025s1} eliminates truncation and lifts Always-Thinking accuracy to 58.54\% on full HumanEval-164, yet still burns 384.4 generated tokens on every problem and introduces 16 overthinking regressions on easy problems that an 85-token non-thinking draft solved cleanly.
+
+Third, a common engineering pattern when a draft fails a unit test is to feed the buggy implementation and failure output into a reasoning prompt for iterative repair \citep{madaan2023selfrefine}. Comparing our clean-slate reasoning prompt configuration against a buggy-code-anchored repair prompt configuration under the same bounded thinking cap shows that for compact reasoning models, the anchored repair configuration recovers substantially fewer failed coding drafts than restarting clean-slate from the specification.
+
+\paragraph{Contributions.} This work makes three concrete contributions, each verified under public-only selection and exact generated-token accounting:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{SCEB-BF Algorithm and Pure Lean 4.36.0 Theory.} We formulate Execution-Guided Entropy-Pruned Test-Time Scaling with Clean-Slate Budget-Forced Reasoning (SCEB-BF) and certify ten named theorems across five groups in Pure Lean 4.36.0 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, standard Lean axioms only: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, with zero custom axioms) covering adaptive token dominance, mode-collapse differential disambiguation, exact prefix-fork savings, discrete Bayes-optimal stopping, and two-tier budget-forced escalation including failed Tier-1 fast-repair overhead.
+  \item \textbf{Empirical Comparison of Clean-Slate vs.\ Anchored Reasoning Prompt Configurations.} Across 42 fast-draft public-test failures on unmodified HumanEval-164 under the same $256+224$ generation cap, post-attempt pass rates are 35.7\% (15/42, mean 393.55 tokens) for clean-slate reasoning vs.\ 11.9\% (5/42, mean 417.74 tokens) for anchored repair. Excluding two drafts (\texttt{HumanEval/47} and \texttt{HumanEval/116}) that already passed the hidden grader despite upstream docstring typos, true fixes among the 40 initially hidden-wrong drafts are 32.5\% (13/40) vs.\ 7.5\% (3/40, $4.33\times$, exact McNemar +11/-1, $p=0.00635$). End-to-end on HumanEval-164, replacing anchored repair with clean-slate escalation adds +6.71 pp (+11/-0, $p=0.0010$) under the same generation cap (50,098 vs.\ 50,719 total / 305.5 vs.\ 309.3 mean tokens). On MBPP-Sanitized-120 ($N=40$ public failures, all initially hidden-wrong), the comparison gives 27.5\% (11/40) vs.\ 20.0\% (8/40, +5/-2, $p=0.4531$), yielding pooled $p=0.0044$ on public failures and $p=0.0013$ end-to-end across both coding cohorts.
+  \item \textbf{Matched Generated-Token Scaling Across Three Benchmarks.} Counting exact generated tokens (excluding input/prefill) across 384 unmodified problems, SCEB-BF achieves $4.02\times$ fewer tokens than CodeT-8 on HumanEval-164 (\texttt{PubOnly}: 63.41\% at 203.9 vs.\ 61.59\% at 818.9), $5.64\times$ fewer tokens than CodeT-16 on the overlapping 40-problem HumanEval pilot (\texttt{Lite}: 80.00\% at 251.0 vs.\ 72.50\% at 1,416.0), $2.40\times$ to $2.83\times$ fewer tokens than BoN-PubMV-8 and $1.50\times$ to $1.77\times$ fewer than BF-Always-Think on MBPP-Sanitized-120, and $3.12\times$ to $3.73\times$ fewer tokens than Self-Consistency Maj@8 on GSM8K-100 ($1.20\times$ fewer than BF-Always-Think for \texttt{Gate60}, while \texttt{Opt40} matches BF-Always-Think's token total and HumanEval \texttt{Max} spends $1.22\times$ more tokens than BF-Always-Think).
+\end{enumerate}
+
+\section{Formal Theory (Kernel-Verified in Lean 4.36.0)}
+\label{sec:theory}
+
+All theoretical claims are formalized in exact natural arithmetic (scaling probabilities by a common integer denominator $D > 0$) inside \texttt{lean/SCEBTheory.lean} and mechanically replayed by \texttt{leanchecker -v} under Lean 4.36.0 \citep{demoura2021lean4} without Mathlib or \texttt{sorry}. Independent axiom inspection confirms that all ten named theorems use standard Lean axioms only (\texttt{propext} and \texttt{Quot.sound}, plus \texttt{Classical.choice} for Theorem~4, with zero custom axioms).
+
+\begin{theorem}[Adaptive Confidence-Gated Allocation Dominance, Theorems 1a--1c]
+Consider a benchmark of $w_E$ easy problems and $w_H$ hard problems with per-sample token cost $C$ and gate overhead $g$. Define $\mathrm{Uniform}(w_E,w_H,N,C) = (w_E+w_H)NC$ and $\mathrm{SCEB}(w_E,w_H,M,C,g) = w_E(C+g) + w_H(MC+g)$.
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item If $N \ge 1$ and $(w_E+w_H)g < w_E(N-1)C$, then $\mathrm{SCEB}(w_E,w_H,N,C,g) < \mathrm{Uniform}(w_E,w_H,N,C)$ at equal hard-problem compute $M=N$.
+  \item With zero-token logit-entropy gating ($g=0$), $C>0$, $w_H>0$, $w_E \ge 3 w_H$, and $N \ge 12$, uniform sampling consumes strictly more than $3\times$ the tokens of adaptive gating:
+  \[
+    3 \cdot \mathrm{SCEB}(w_E,w_H,N,C,0) < \mathrm{Uniform}(w_E,w_H,N,C).
+  \]
+  \item At matched total tokens with hard-problem gain $f_H(M)-f_H(N) \ge 0$ and easy-problem false-accept loss $f_E(N)-f_E(1) \ge 0$, adaptive allocation achieves strictly higher overall accuracy whenever $w_E(f_E(N)-f_E(1)) < w_H(f_H(M)-f_H(N))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Differential Disambiguation Under Mode Collapse, Theorem 2]
+If a broken behavioral equivalence class receives $n_{\mathrm{bug}} \ge n_{\mathrm{good}} \ge 1$ samples, majority vote achieves accuracy $0$. Collapsing equivalence classes to one representative each and applying a differential trace oracle of accuracy $a_{\mathrm{diff}} > 0$ on a single discriminating input strictly dominates majority voting, and uses strictly fewer tokens than generating $m \ge 1$ additional full rollouts whenever $c_{\mathrm{diff}} < m c_{\mathrm{gen}}$.
+\end{theorem}
+
+\begin{theorem}[Exact Prefix-Forking Savings and Discrete Bayes Stopping, Theorems 3--4]
+Forking $k \ge 1$ branches from a verified prefix of length $P$ (remaining suffix $S$) satisfies $(P + kS) + (k-1)P = k(P+S)$, saving exactly $(k-1)P$ tokens over independent rollouts (strictly positive for $k \ge 2, P > 0$). Moreover, given solve probabilities $p_{\mathrm{cur}} \le p_{\mathrm{next}}$, solve utility $V$, and marginal cost $\Delta C$, continuing is strictly Bayes-optimal if and only if $(p_{\mathrm{next}} - p_{\mathrm{cur}})V > \Delta C$.
+\end{theorem}
+
+\begin{theorem}[Two-Tier Clean-Slate Budget-Forced Escalation, Theorems 5a--5b]
+Let $w_E$ easy problems exit after a fast draft of cost $T_f$, $w_R$ surface failures exit after Tier-1 fast repair of cost $T_r \le T_{\mathrm{bf}}$, and $w_H$ remaining hard problems escalate to budget-forced thinking of cost $T_{\mathrm{bf}}$. Conservatively charging failed Tier-1 fast-repair cost $T_r$ on all $w_H$ escalated problems (which upper-bounds any deployment where $w_F \le w_H$ escalated problems fail Tier-1 repair before escalating), total SCEB-BF cost $(w_E+w_R+w_H)T_f + (w_R+w_H)T_r + w_H T_{\mathrm{bf}}$ is strictly smaller than unconditional budget-forced thinking $(w_E+w_R+w_H)T_{\mathrm{bf}}$ whenever
+\[
+  (w_E+w_R+w_H)T_f + w_H T_r < w_E T_{\mathrm{bf}} + w_R(T_{\mathrm{bf}} - T_r).
+\]
+Furthermore, assuming clean-slate accuracy strictly exceeds anchored repair accuracy ($a_{\mathrm{clean}} > a_{\mathrm{anch}}$) at identical thinking budget $T_{\mathrm{bf}}$ on $w_H > 0$ escalated problems, switching from anchored repair to clean-slate escalation strictly increases overall accuracy at zero additional token cost.
+\end{theorem}
+
+Theorem~5a is a conditional algebraic inequality stated in terms of uniform per-tier costs $(T_f, T_r, T_{\mathrm{bf}})$. Empirically on HumanEval-164 \texttt{SCEB-BF Balanced} ($w_E = 80$ early exits, $w_R = 4$ Tier-1 exits, $w_H = 80$ Tier-2 escalations), $38$ of the $80$ escalated problems attempted and failed Tier-1 fast repair before escalating (spending $3{,}860$ generated tokens), while the remaining $42$ high-entropy escalations skipped Tier-1 repair. All $3{,}860$ failed-repair tokens are included in the measured empirical total of $50{,}098$ generated tokens ($305.5$ mean), which sits well below unconditional \texttt{BF-Always-Think} ($63{,}037$ total / $384.4$ mean tokens). Because per-problem generation lengths vary and charging the 320-token fast-repair cap across all 42 skipped escalations would not yield a tighter uniform worst-case bound below $63{,}037$, the empirical saving is established directly by the measured totals rather than by instantiating Theorem~5a's uniform upper bound.
+
+\section{The SCEB-BF Algorithm and Evaluation Protocol}
+\label{sec:method}
+
+\subsection{Public-Only Selection, Offline Caching, and Generated-Token Accounting}
+Every benchmark instance separates public specification inputs from hidden test assertions. For HumanEval \citep{chen2021evaluating}, public assertions are parsed strictly from the function docstring using Python AST extraction (\texttt{ast.get\_docstring}) filtered to concrete literal expressions (113 of 164 problems contain concrete public doctests, totaling 297 assertions). Canonical solutions pass 164/164 hidden tests and 162/164 extracted public doctests due to two known upstream docstring typos in \texttt{HumanEval/47} and \texttt{HumanEval/116}, while a stub implementation passes 0/164. For MBPP-Sanitized-120 \citep{austin2021program}, only the task description and \texttt{test\_list[0]} are exposed publicly while all assertions (\texttt{test\_list[0:]}, including sealed \texttt{test\_list[1:]}) are evaluated by the hidden scorer. Entry-point extraction parses \texttt{test\_list[0]} via AST and retains a canonical-solution regex fallback in code that was unused across all 120 selected MBPP records.
+
+Candidate selection, behavioral clustering, and unsupervised quantile calibration never read hidden grades. We note three explicit engineering boundaries of the offline evaluation harness: (i) during rollout collection, the harness grades candidates against hidden tests and stores hidden pass labels alongside public features in local cache for deterministic replay, rather than enforcing an external post-commit oracle barrier, (ii) unsupervised gate quantiles ($\tau$) are calibrated over the unlabeled evaluation cohort's public-passing (or clean) fast drafts rather than a separate held-out calibration split, and (iii) candidate execution runs in an isolated Python child interpreter (\texttt{python -I}, 2s \texttt{RLIMIT\_CPU}, temporary working directory) that limits CPU time without providing an OS-level filesystem sandbox.
+
+Every method reports exact \textbf{generated-token totals} summed from tokenizer output ID lengths across all model invocations (fast drafts, adversarial input synthesis, CodeT test synthesis, fast repairs, thinking tokens, injected \texttt{</think>} delimiters, differential trace verdicts, PAL scripts, and retries). Input and prefill prompt tokens are excluded from these totals. The public \texttt{results/paired\_outcomes\_*.json} files archive per-problem pass bits, integer generated-token counts, and scalar uncertainty features (rather than raw token-ID arrays or raw model text) so the stdlib verifier directly recomputes and asserts all 56 full-cohort deterministic method rows, all 11 AUROCs (including the 3 overlapping 40-problem pilot AUROCs), all 18 full HumanEval-164 \texttt{stats\_tests}, all 9 MBPP-120 \texttt{stats\_tests}, all 8 GSM8K-100 \texttt{mcnemar} records, and all 7 published 10,000-draw PCG64 bootstrap intervals, while the 12 archived summary \texttt{stats\_tests} of the overlapping 40-problem pilot are authenticated by \texttt{SHA256SUMS.txt}.
+
+\subsection{Three-Stage Execution Pipeline}
+Given a public problem specification, SCEB-BF executes three lightweight stages:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Stage 1 (Speculative Fast Draft and Zero-Token Gate).} Generate a single deterministic non-thinking draft $c_0$ (\texttt{enable\_thinking=False}), recording exact generated-token count and mean per-token negative log-likelihood $\bar{\ell}(c_0) = \frac{1}{|c_0|}\sum_t (-\log p(y_t))$ directly from generation log-probabilities at zero extra token cost. Execute $c_0$ in a CPU-limited child Python subprocess against public assertions (code) or an AST+SymPy arithmetic step verifier (math). If $c_0$ is syntactically valid, passes all public checks, and satisfies $\bar{\ell}(c_0) \le \tau$ (calibrated as an unsupervised quantile over unlabeled public-passing fast drafts), SCEB-BF exits immediately.
+  \item \textbf{Stage 2 (Tier-1 Low-Cost Programmatic Repair or Cross-Check).} On code problems where $c_0$ fails syntax or a public assertion, SCEB-BF runs a single fast non-thinking counterexample repair (observed mean $99.38$ generated tokens across 42 HumanEval attempts, $77.15$ tokens across 40 MBPP attempts) conditioned on $c_0$ and the failing assertion plus observed return value. If the repair passes all public assertions, SCEB-BF exits without invoking thinking mode. On math problems, arithmetic mismatches flagged by SymPy trigger mid-trajectory prefix-forking (Theorem~3), supplying the verified prefix in a fresh prompt and generating only the suffix, while uncertain drafts are cross-checked with a compact PAL Python program \citep{gao2023pal} (mean $90.9$ generated tokens) that exits immediately upon exact numeric agreement.
+  \item \textbf{Stage 3 (Tier-2 Clean-Slate Budget-Forced Reasoning and Differential Oracle).} Unresolved public failures and high-entropy drafts escalate to \emph{clean-slate} budget-forced reasoning (\texttt{enable\_thinking=True}): thinking is capped at $B_{\mathrm{think}}=256$ tokens, followed by forced \texttt{\textbackslash n</think>\textbackslash n\textbackslash n} injection if unclosed and up to 224 code tokens (160 tokens on GSM8K). Candidates are ranked strictly by public-only $(\mathrm{syntax\_ok}, \mathrm{pub\_passed})$. When fast and thinking candidates tie on public assertions yet disagree on model-synthesized adversarial edge-case inputs, \texttt{SCEB-BF DiffOr} invokes a budget-forced differential trace oracle ($B_{\mathrm{think}}=160$) on the single shortest discriminating input $x^*$ (Theorem~2). For persistent public failures, \texttt{SCEB-BF Max} permits one temperature-0.6 clean-slate retry ($B_{\mathrm{think}}=384$).
+\end{enumerate}
+
+\section{Experimental Results}
+\label{sec:experiments}
+
+All primary experiments run locally on Apple Silicon unified memory using MLX batched inference with exact generated-token accounting and log-probability extraction. All reported 95\% confidence intervals use 10,000-draw paired PCG64 bootstrap resampling (seed 12345), verified bit-for-bit by our stdlib Python verifier.
+
+\subsection{Full Unmodified HumanEval-164 (\texttt{Qwen3-1.7B-4bit})}
+
+Table~\ref{tab:he164} and Figure~\ref{fig:he164} present the exact matched generated-token comparison across all 164 unmodified HumanEval problems. Zero-token failure prediction achieves rank $\mathrm{AUROC} = 0.607$ using $\bar{\ell}(c_0)$ alone, $\mathrm{AUROC} = 0.593$ using peak token NLL ($\max_t -\log p(y_t)$), and $\mathrm{AUROC} = 0.808$ combining public failure with $\bar{\ell}(c_0)$ ($0.937$ on the overlapping \texttt{HumanEval/0..39} pilot, where $\bar{\ell}$ alone is $0.747$ and peak NLL is $0.694$). Fast-greedy public execution flags 42/164 drafts, of which 40/42 (95.2\%) fail hidden tests and 2/42 (\texttt{HumanEval/47} and \texttt{HumanEval/116}) already pass hidden tests despite upstream docstring typos.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/fig1_humaneval_pareto.pdf}
+  \caption{Exact matched generated-token Pareto frontier on full unmodified HumanEval-164 (\texttt{Qwen3-1.7B-4bit}). Generated code, thinking, forced delimiter, repair, and test-synthesis tokens are counted via exact tokenizer lengths (excluding input/prefill). SCEB-BF dominates Best-of-$N$, CodeT, Fast Refine, and Budget-Forced Always-Thinking across the lower and mid compute regimes, with \texttt{SCEB-BF StrictP} and \texttt{Max} surpassing the non-thinking Oracle Pass@9 ceiling (65.9\%).}
+  \label{fig:he164}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Full unmodified HumanEval-164 exact matched generated-token results (\texttt{Qwen3-1.7B-4bit}, public-only selection, excluding input/prefill tokens). Exact two-sided McNemar $p$-values and 10,000-draw PCG64 bootstrap 95\% CIs are verified directly from paired per-problem outcomes. $^*$RandomGate solved count is a rounded Monte Carlo expectation over 1,000 trials.}
+\label{tab:he164}
+\small
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Pass@1 & Solved & Mean Toks & vs.\ Greedy & vs.\ BF-Think \\
+\midrule
+Greedy Fast ($N=1$) & 54.27\% & 89/164 & 85.7 & 1.00$\times$ & 0.22$\times$ \\
+BoN-PubLogP ($N=2$) & 56.10\% & 92/164 & 172.2 & 2.01$\times$ & 0.45$\times$ \\
+BoN-PubLogP ($N=4$) & 60.37\% & 99/164 & 344.0 & 4.01$\times$ & 0.90$\times$ \\
+BoN-PubLogP ($N=8$) & 59.76\% & 98/164 & 680.4 & 7.94$\times$ & 1.77$\times$ \\
+BoN-PubMV ($N=8$) & 60.98\% & 100/164 & 765.8 & 8.94$\times$ & 1.99$\times$ \\
+BoN-CodeT ($N=4$) & 60.37\% & 99/164 & 482.5 & 5.63$\times$ & 1.26$\times$ \\
+BoN-CodeT ($N=8$) & 61.59\% & 101/164 & 818.9 & 9.56$\times$ & 2.13$\times$ \\
+Refine Fast ($K=3$) & 56.71\% & 93/164 & 135.0 & 1.58$\times$ & 0.35$\times$ \\
+BF-Always-Think (256+224) & 58.54\% & 96/164 & 384.4 & 4.49$\times$ & 1.00$\times$ \\
+BF-Always-Think + Retry384 & 62.80\% & 103/164 & 550.0 & 6.42$\times$ & 1.43$\times$ \\
+\midrule
+\textbf{SCEB-BF PubOnly} (PubFail only) & \textbf{63.41\%} & 104/164 & \textbf{203.9} & 2.38$\times$ & 0.53$\times$ \\
+\textbf{SCEB-BF Lite} ($q_{85}$) & \textbf{64.63\%} & 106/164 & \textbf{250.2} & 2.92$\times$ & 0.65$\times$ \\
+\textbf{SCEB-BF Balanced} ($q_{65}$) & \textbf{65.24\%} & 107/164 & \textbf{305.5} & 3.56$\times$ & 0.79$\times$ \\
+\textbf{SCEB-BF DiffOr} ($q_{65}$, Diff160) & \textbf{66.46\%} & 109/164 & \textbf{358.3} & 4.18$\times$ & 0.93$\times$ \\
+\textbf{SCEB-BF StrictP} ($q_{65}$, Pub$>0$) & \textbf{67.68\%} & 111/164 & \textbf{374.4} & 4.37$\times$ & 0.97$\times$ \\
+\textbf{SCEB-BF Max} ($q_{65}$, Retry384) & \textbf{68.29\%} & 112/164 & \textbf{468.1} & 5.46$\times$ & 1.22$\times$ \\
+\midrule
+Abl: No-EntGate (always escalate) & 67.07\% & 110/164 & 487.5 & 5.69$\times$ & 1.27$\times$ \\
+Abl: AnchoredRep ($q_{65}$, buggy code) & 58.54\% & 96/164 & 309.3 & 3.61$\times$ & 0.80$\times$ \\
+Abl: No-FastRep ($q_{65}$, no Tier-1) & 64.02\% & 105/164 & 288.1 & 3.36$\times$ & 0.75$\times$ \\
+Abl: No-PubCheck ($q_{65}$, NLL only) & 58.54\% & 96/164 & 227.7 & 2.66$\times$ & 0.59$\times$ \\
+Abl: RandomGate (49\% exit, 1000 trials) & 60.26\% & $\approx$99/164$^*$ & 282.5 & 3.30$\times$ & 0.73$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Key paired statistical comparisons on HumanEval-164 anchor each token multiplier to its exact comparator:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{High-Compression Operating Points:} \texttt{SCEB-BF PubOnly} achieves 63.41\% (104/164) at 203.9 mean tokens ($33{,}439$ total), outperforming CodeT ($N=8$, 61.59\%, 101/164, 818.9 mean / $134{,}292$ total tokens) at \textbf{4.02$\times$ fewer generated tokens} (95\% CI $[3.46\times, 4.74\times]$, accuracy $p=0.5078$), beating BF-Always-Think at \textbf{1.89$\times$ fewer tokens}, and beating BF-Always-Think + Retry384 (62.80\%, 550.0 tokens) at \textbf{2.70$\times$ fewer tokens}. \texttt{SCEB-BF Lite} ($q_{85}$) reaches 64.63\% (+10.37 pp over greedy, +17/-0, $p<0.0001$) at \textbf{3.27$\times$ fewer tokens} than CodeT-8 ($[2.89\times, 3.76\times]$) and \textbf{1.54$\times$ fewer tokens} than BF-Always-Think ($[1.33\times, 1.79\times]$).
+  \item \textbf{Balanced and Upper Frontier:} \texttt{SCEB-BF Balanced} ($q_{65}$, 65.24\%, 305.5 mean / $50{,}098$ total tokens) significantly outperforms both BoN-PubLogP ($N=8$, +5.49 pp, +12/-3, $p=0.0352$, $2.23\times$ fewer tokens) and BF-Always-Think (+6.71 pp, +16/-5, $p=0.0266$, $1.26\times$ fewer tokens). \texttt{SCEB-BF Max} reaches \textbf{68.29\%} (112/164) at 468.1 mean ($76{,}775$ total) tokens, significantly beating Greedy (+14.02 pp, +26/-3, $p<0.0001$), CodeT-8 (+6.71 pp, +16/-5, $p=0.0266$, $1.75\times$ fewer tokens), BF-Always-Think (+9.76 pp, +16/-0, $p<0.0001$, using $1.22\times$ \emph{more} tokens than BF-Always-Think), and BF-Always-Think + Retry384 (+5.49 pp, +11/-2, $p=0.0225$, $1.17\times$ fewer tokens).
+  \item \textbf{Overlapping 40-Problem $N=16$ Pilot (HumanEval/0..39):} In the overlapping 40-problem pilot (archived in \texttt{results/}), unconstrained Always-Thinking (1,024-token cap) truncates inside \texttt{<think>} on 33/40 problems (15.0\% Pass@1 at 985.1 tokens). \texttt{SCEB-BF Lite} ($q_{85}$) achieves 80.00\% (32/40) at 251.0 tokens, outperforming CodeT ($N=16$, 72.50\%, 1,416.0 tokens) by +7.50 pp at \textbf{5.64$\times$ fewer tokens}, BoN-PubLogP ($N=16$, 1,269.3 tokens) at \textbf{5.06$\times$ fewer tokens}, and BF-Always-Think + Retry384 (80.00\%, 499.9 tokens) at \textbf{1.99$\times$ fewer tokens}.
+\end{itemize}
+
+\subsection{Mechanistic Analysis: Cognitive Anchoring, Overthinking, and Differential Disambiguation}
+
+Figure~\ref{fig:ablations} decomposes the mechanisms behind SCEB-BF's gains on HumanEval-164.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/fig2_cognitive_anchoring_ablations.pdf}
+  \caption{Mechanistic decomposition on HumanEval-164. (a) On the 42 fast-greedy public-test failures under the same BF-256+224 cap (contrasting clean-slate vs.\ anchored prompt configurations), post-attempt hidden pass rates are 35.7\% (15/42, mean 393.55t) vs.\ 11.9\% (5/42, mean 417.74t) and 14.3\% (6/42, mean 99.38t) for fast 1-shot repair. Excluding \texttt{HumanEval/47} and \texttt{116} (already hidden-passing), true fixes among the 40 initially hidden-wrong drafts are 32.5\% (13/40) vs.\ 7.5\% (3/40, $4.33\times$) and 10.0\% (4/40), exact McNemar +11/-1, $p=0.00635$. (b) Controlled ablations at matched $q_{65}$ isolate each component's contribution.}
+  \label{fig:ablations}
+\end{figure}
+
+\paragraph{Cognitive Anchoring Across Full Prompt Configurations ($p=0.00635$ on failures, $p=0.0010$ end-to-end).} Our clean-slate arm (\texttt{make\_code\_prompt}) and anchored repair arm (\texttt{make\_repair\_prompt}) differ jointly in system prompt, task instruction, and presence/absence of the buggy draft and failure traceback under the same $256+224$ generation cap, so the contrast evaluates those two complete prompt configurations rather than isolating the buggy code alone under an identical wrapper. Across all 42 fast-greedy public-test failures on HumanEval-164, \textbf{post-attempt hidden pass rates} are 5/42 (11.9\%, observed mean $417.74$ tokens) for anchored BF-Think, 6/42 (14.3\%, observed mean $99.38$ tokens across all 42 attempts) for fast 1-shot non-thinking repair, and 15/42 (35.7\%, observed mean $393.55$ tokens) for clean-slate BF-Think. Because two flagged drafts (\texttt{HumanEval/47} and \texttt{HumanEval/116}) already passed the hidden grader despite known OpenAI docstring typos and were retained by all three arms, \textbf{true fixes among the 40 initially hidden-wrong drafts} are \textbf{13/40 (32.5\%)} for clean-slate BF-Think, \textbf{3/40 (7.5\%)} for anchored BF-Think (\textbf{4.33$\times$} true-fix ratio), and \textbf{4/40 (10.0\%)} for fast 1-shot repair (fixing \texttt{HumanEval/12}, \texttt{33}, \texttt{106}, and \texttt{162}). Exact two-sided paired McNemar between clean-slate and anchored yields \textbf{+11/-1 discordant pairs, $p=0.00635$} (identical across all 42 attempts and the 40 initially hidden-wrong drafts, with clean-slate wins on \texttt{HumanEval/14}, \texttt{16}, \texttt{37}, \texttt{40}, \texttt{46}, \texttt{49}, \texttt{59}, \texttt{98}, \texttt{110}, \texttt{113}, \texttt{123} and one anchored win on \texttt{HumanEval/106}). End-to-end on HumanEval-164, \texttt{SCEB-BF Balanced} exceeds \texttt{Abl: AnchoredRep} by +6.71 pp (107/164 vs.\ 96/164, +11/-0, $p=0.0010$, 95\% CI $[+3.05, +10.98]$ pp) under the same generation cap (50,098 vs.\ 50,719 total / 305.5 vs.\ 309.3 mean tokens).
+
+\paragraph{Overthinking Prevention and Gate Causality.} BF-Always-Think (58.54\%) degrades 16 problems that fast greedy solved cleanly in 36 to 109 tokens (for example \texttt{HumanEval/51} in 36t vs.\ 315t fail, \texttt{HumanEval/90} in 39t vs.\ 332t fail, and \texttt{HumanEval/138} in 47t vs.\ 410t fail). Locking in verified low-entropy drafts prevents these regressions: replacing our gate with a matched-exit \texttt{RandomGate} (49\% exit averaged over 1,000 Monte Carlo trials, $\approx 99/164$ expected solved) drops accuracy from 65.24\% to 60.26\% $\pm$ 1.56\% ($-4.99$ pp, $-3.2\sigma$). Removing public execution (\texttt{No-PubCheck}) drops accuracy by $-6.71$ pp to 58.54\%, while removing the entropy gate (\texttt{No-EntGate}) inflates token usage by +59.6\% (487.5 vs.\ 305.5 tokens).
+
+\paragraph{Differential Trace Oracle (Theorem 2).} When fast and thinking candidates tie on public assertions yet disagree on adversarial edge cases, \texttt{SCEB-BF DiffOr} achieves +1.22 pp over \texttt{Balanced} (66.46\% vs.\ 65.24\%) with 2 overturn wins and 0 losses (4/4 exact verdicts across \texttt{HumanEval/105}, \texttt{109}, \texttt{121}, and \texttt{161}). On \texttt{HumanEval/105} (\texttt{by\_length}, zero public assertions), the oracle traces \texttt{by\_length([1..9])} in 211 tokens and overturns BF-Think's overthought \texttt{['Unknown',...]} output back to the passing fast draft.
+
+\subsection{Second Real-World Domain: Unmodified GSM8K-100}
+
+Table~\ref{tab:gsm8k} and Figure~\ref{fig:gsm8k}(a) evaluate Math-SCEB-BF on the first 100 unmodified GSM8K test problems \citep{cobbe2021training} with \texttt{Qwen3-1.7B-4bit} (GSM8K did not include an anchoring ablation arm). Zero-token failure prediction achieves $\mathrm{AUROC} = 0.740$ for $\bar{\ell}(c_0)$, $0.676$ for peak NLL, and $0.708$ combining SymPy error flags with $\bar{\ell}(c_0)$. Cross-paradigm agreement between fast Chain-of-Thought and compact PAL Python execution occurs on 46/100 problems with 87.0\% precision (40/46 correct), whereas disagreements exhibit 46.3\% greedy accuracy (25/54) that rises to 64.8\% (35/54) under BF-Think. SymPy mid-trajectory step verification flags 13 drafts with intermediate arithmetic mismatches: \textbf{8/13 are correct after prefix-forking (7 were already correct before and after the fork, 1/6 initially wrong answers was fixed, and 5 stayed wrong)}. Forked traces preserve an average of 87.8 prefix tokens and generate 59.1 suffix tokens, so 59.8\% ($87.8 / (87.8 + 59.1)$) is the preserved prefix share of their combined length. Because the harness supplies the preserved prefix in a fresh prompt and measures no separate full-regeneration control, this share is a prefix-preservation ratio rather than an empirically controlled regeneration speedup.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\linewidth]{figures/fig3_gsm8k_and_crossmodel.pdf}
+  \caption{Cross-domain and cross-benchmark verification under exact matched generated tokens (\texttt{Qwen3-1.7B-4bit}). (a) On GSM8K-100, \texttt{Math-SCEB-Gate60} and \texttt{Opt40} reach 73.0\% to 75.0\% at $3.12\times$ to $3.73\times$ fewer tokens than Self-Consistency Maj@8 (71.0\%, 1,105.4 tokens) and $1.20\times$ fewer to matched tokens vs.\ BF-Always-Think (355.4 tokens). (b) On independent MBPP-Sanitized-120, SCEB-BF outperforms BoN-PubLogP-8, BoN-PubMV-8, and BF-Always-Think, with Clean-Slate directional advantage over AnchoredRep ($p=0.4531$ on MBPP alone, pooled $p=0.0013$ end-to-end).}
+  \label{fig:gsm8k}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Unmodified GSM8K-100 exact matched generated-token results (\texttt{Qwen3-1.7B-4bit}, excluding input/prefill tokens). $^*$RandomGate solved count is a rounded Monte Carlo expectation over 1,000 trials.}
+\label{tab:gsm8k}
+\small
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Acc & Solved & Mean Toks & vs.\ Greedy & vs.\ BF-Think \\
+\midrule
+Greedy Fast CoT ($N=1$) & 65.00\% & 65/100 & 136.7 & 1.00$\times$ & 0.38$\times$ \\
+PAL Python ($N=1$) & 46.00\% & 46/100 & 90.9 & 0.66$\times$ & 0.26$\times$ \\
+Self-Consistency Maj@4 & 70.00\% & 70/100 & 554.9 & 4.06$\times$ & 1.56$\times$ \\
+Self-Consistency Maj@8 & 71.00\% & 71/100 & 1105.4 & 8.09$\times$ & 3.11$\times$ \\
+SymPy-Filtered Maj@8 & 70.00\% & 70/100 & 1105.4 & 8.09$\times$ & 3.11$\times$ \\
+BF-Always-Think (256+160) & 73.00\% & 73/100 & 355.4 & 2.60$\times$ & 1.00$\times$ \\
+\midrule
+\textbf{Math-SCEB-Think70} ($q_{70}$) & \textbf{71.00\%} & 71/100 & \textbf{281.9} & 2.06$\times$ & 0.79$\times$ \\
+\textbf{Math-SCEB-Gate60} ($q_{60}$, PAL+Th) & \textbf{73.00\%} & 73/100 & \textbf{296.6} & 2.17$\times$ & 0.83$\times$ \\
+\textbf{Math-SCEB-Opt40} ($q_{40}$, PAL+Th) & \textbf{75.00\%} & 75/100 & \textbf{354.4} & 2.59$\times$ & 1.00$\times$ \\
+\midrule
+Abl: No-EntGate (always PAL+Th) & 75.00\% & 75/100 & 432.9 & 3.17$\times$ & 1.22$\times$ \\
+Abl: No-PAL ($q_{60}$, $k=4$) & 65.00\% & 65/100 & 422.2 & 3.09$\times$ & 1.19$\times$ \\
+Abl: RandomGate (63\% exit, 1000 trials) & 67.96\% & $\approx$68/100$^*$ & 268.3 & 1.96$\times$ & 0.75$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\texttt{Math-SCEB-Gate60} matches BF-Always-Think (73.0\%, 73/100) at \textbf{1.20$\times$ fewer tokens} (296.6 vs.\ 355.4 mean tokens) and outperforms Self-Consistency Maj@8 (71/100, $110{,}540$ total tokens) by +2.0 pp ($p=0.8036$) at \textbf{3.73$\times$ fewer generated tokens} ($29{,}661$ total, 95\% CI $[3.28\times, 4.29\times]$). \texttt{Math-SCEB-Opt40} reaches \textbf{75.0\%} (75/100) at 354.4 mean ($35{,}438$ total) tokens (+10.0 pp over greedy, +15/-5, exact McNemar $p=0.0414$, +4.0 pp over Maj@8 at \textbf{3.12$\times$ fewer tokens}, $[2.82\times, 3.50\times]$, $p=0.4807$, and nearly equal tokens to BF-Always-Think).
+
+\subsection{Independent Second Coding Benchmark: Unmodified MBPP-Sanitized-120}
+\label{sec:mbpp}
+
+To test whether SCEB-BF scaling and the clean-slate vs.\ anchored prompt-configuration difference extend beyond HumanEval, we evaluate the first 120 unmodified problems from the Google Research MBPP-Sanitized test split \citep{austin2021program} on \texttt{Qwen3-1.7B-4bit}. Only the task prompt and the first assertion (\texttt{test\_list[0]}) are exposed publicly, while final scoring requires passing all assertions (\texttt{test\_list[0:]}, canonical sanity pass 119/120, dummy stub pass 0/120). Because 100\% of MBPP-Sanitized problems include a public assertion, zero-token failure calibration reaches $\mathrm{AUROC} = 0.943$ combining public failure with $\bar{\ell}(c_0)$ ($\bar{\ell}(c_0)$ alone achieves $0.675$), with 40/40 (100\%) precision on fast-greedy public failures.
+
+\begin{table}[t]
+\centering
+\caption{Unmodified MBPP-Sanitized-120 exact matched generated-token results (\texttt{Qwen3-1.7B-4bit}, public-only selection, excluding input/prefill tokens). Public execution uses \texttt{test\_list[0]} while hidden scoring requires passing all assertions. $^*$RandomGate solved count is a rounded Monte Carlo expectation over 1,000 trials.}
+\label{tab:mbpp}
+\small
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Pass@1 & Solved & Mean Toks & vs.\ Greedy & vs.\ BF-Think \\
+\midrule
+Greedy Fast ($N=1$) & 57.50\% & 69/120 & 65.5 & 1.00$\times$ & 0.17$\times$ \\
+BoN-PubLogP ($N=2$) & 59.17\% & 71/120 & 129.5 & 1.98$\times$ & 0.33$\times$ \\
+BoN-PubLogP ($N=8$) & 62.50\% & 75/120 & 532.3 & 8.13$\times$ & 1.36$\times$ \\
+BoN-PubMV ($N=8$) & 62.50\% & 75/120 & 628.1 & 9.59$\times$ & 1.60$\times$ \\
+Refine Fast ($K=2$) & 57.50\% & 69/120 & 91.2 & 1.39$\times$ & 0.23$\times$ \\
+BF-Always-Think (256+224) & 64.17\% & 77/120 & 392.1 & 5.99$\times$ & 1.00$\times$ \\
+\midrule
+\textbf{SCEB-BF PubOnly} (PubFail only) & \textbf{65.83\%} & 79/120 & \textbf{222.0} & 3.39$\times$ & 0.57$\times$ \\
+\textbf{SCEB-BF Lite} ($q_{85}$) & \textbf{66.67\%} & 80/120 & \textbf{262.1} & 4.00$\times$ & 0.67$\times$ \\
+\textbf{SCEB-BF Balanced} ($q_{65}$) & \textbf{66.67\%} & 80/120 & \textbf{312.2} & 4.77$\times$ & 0.80$\times$ \\
+\midrule
+Abl: No-EntGate (always escalate) & 68.33\% & 82/120 & 475.2 & 7.26$\times$ & 1.21$\times$ \\
+Abl: AnchoredRep ($q_{65}$, buggy code) & 64.17\% & 77/120 & 312.7 & 4.78$\times$ & 0.80$\times$ \\
+Abl: No-FastRep ($q_{65}$, no Tier-1) & 67.50\% & 81/120 & 294.5 & 4.50$\times$ & 0.75$\times$ \\
+Abl: No-PubCheck ($q_{65}$, NLL only) & 65.00\% & 78/120 & 237.0 & 3.62$\times$ & 0.60$\times$ \\
+Abl: RandomGate (43\% exit, 1000 trials) & 64.04\% & $\approx$77/120$^*$ & 287.5 & 4.39$\times$ & 0.73$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:mbpp} and Figure~\ref{fig:gsm8k}(b) establish three empirical findings on MBPP-Sanitized-120:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Generated-Token Scaling Replicates:} \texttt{SCEB-BF PubOnly} reaches 65.83\% (+8.33 pp over greedy, +10/-0, exact McNemar $p=0.0020$) at 222.0 mean tokens, outperforming BoN-PubMV ($N=8$, 62.50\%, 628.1 tokens) by +3.33 pp at \textbf{2.83$\times$ fewer tokens} (95\% CI $[2.42\times, 3.39\times]$) and beating BF-Always-Think (64.17\%, 392.1 tokens) by +1.67 pp at \textbf{1.77$\times$ fewer tokens}. \texttt{SCEB-BF Lite} ($q_{85}$) reaches 66.67\% (80/120, matching the non-thinking Oracle Pass@8 upper bound of 66.7\%) at 262.1 tokens (\textbf{2.40$\times$ fewer tokens} than BoN-PubMV-8 and \textbf{1.50$\times$ fewer} than BF-Always-Think). \texttt{SCEB-BF Balanced} reaches 66.67\% (+9.17 pp over greedy, +11/-0, $p=0.0010$), exceeding matched \texttt{RandomGate} (64.04\% $\pm$ 1.62\%, $\approx 77/120$ expected solved) by +2.63 pp.
+  \item \textbf{Clean-Slate vs.\ Anchored Prompt Configurations (Non-Significant Alone on MBPP, Pooled $p=0.0044$):} On the 40 MBPP public failures (all 40 initially hidden-wrong) under the same $256+224$ cap, clean-slate BF-Think solves 11/40 (27.5\%, mean 416.57 tokens) vs.\ 8/40 (20.0\%, mean 413.18 tokens) for anchored BF-Think (+5/-2, exact McNemar $p=0.4531$, end-to-end 80/120 vs.\ 77/120 at $37{,}465$ vs.\ $37{,}525$ total tokens). Pooling both coding cohorts ($N=284$ problems), post-attempt pass rates across all 82 public failures are \textbf{31.7\% (26/82)} vs.\ \textbf{15.9\% (13/82)} (\textbf{2.0$\times$}), true fixes across the 80 initially hidden-wrong public failures are \textbf{30.0\% (24/80)} vs.\ \textbf{13.8\% (11/80)} (\textbf{2.18$\times$}, +16/-3 discordant pairs, exact McNemar \textbf{$p=0.0044$}), and end-to-end \texttt{SCEB-BF Balanced} exceeds \texttt{AnchoredRep} by +4.93 pp (65.85\% vs.\ 60.92\%, 187/284 vs.\ 173/284, +16/-2, exact McNemar \textbf{$p=0.0013$}).
+  \item \textbf{Boundary Condition for Tier-1 Fast Repair:} Unlike HumanEval (averaging 2.6 public doctests per tested problem), MBPP exposes only one public assertion. Under a single public test, 1-shot fast non-thinking repair (mean $77.15$ tokens) overfits 2/40 broken drafts to pass \texttt{test\_list[0]} without passing sealed assertions (0/40 hidden fixes). Disabling Tier-1 fast repair (\texttt{Abl: No-FastRep}) therefore solves one more problem at lower total cost: \textbf{81/120 (67.50\%)} at \textbf{35,345 total tokens} (294.5 mean) versus \textbf{80/120 (66.67\%)} at \textbf{37,465 total tokens} (312.2 mean) for \texttt{Balanced}. Practically, Tier-1 non-thinking repair should be enabled only when multiple public assertions guard against single-test overfitting.
+\end{enumerate}
+
+\section{Limitations and Scope}
+\label{sec:limitations}
+
+We highlight six explicit boundaries of the current study:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Model Scale, Quantization, and Prompt-Configuration Bundling.} All reported runs evaluate 4-bit quantized \texttt{Qwen3-1.7B} across 384 problems, and the clean-slate vs.\ anchored reasoning comparison varies system prompt, task instruction, and buggy-draft inclusion jointly. Testing larger unquantized models, isolating draft inclusion under identical prompt wrappers, and adding an anchoring arm on math benchmarks remain important future work.
+  \item \textbf{Single-Assertion Overfitting in Tier-1 Repair.} On MBPP-Sanitized-120, disabling Tier-1 fast repair (\texttt{No-FastRep}: 81/120 at 35,345 tokens) beats enabling it (\texttt{Balanced}: 80/120 at 37,465 tokens), showing that fast non-thinking counterexample repair requires multiple public checks.
+  \item \textbf{Specifications Without Public Examples.} On HumanEval-164, 51 of 164 specifications lack concrete docstring examples. While \texttt{SCEB-BF StrictP} routes test-free specifications to Tier-2 reasoning (67.68\% Pass@1), synthesizing lightweight property-based invariants could reduce escalation overhead.
+  \item \textbf{Symbolic Step Verifier Precision on GSM8K.} On GSM8K-100, 7 of 13 SymPy-flagged drafts already had correct final answers before and after forking, 1/6 initially wrong drafts was fixed, and 5 stayed wrong. Moreover, no separate full-regeneration control was measured alongside prefix-forking.
+  \item \textbf{Offline Evaluation Harness and Prefill Accounting.} Although selection and quantile calibration never read hidden grades, the offline harness grades candidates during collection and stores hidden labels in cache alongside public features, calibrates unsupervised quantiles on unlabeled evaluation drafts rather than a separate split, uses CPU-limited subprocesses without an OS filesystem sandbox, counts generated tokens while excluding input/prefill tokens, and archives per-problem counts rather than raw token-ID arrays.
+  \item \textbf{Comparator Dependence of Token Compression.} Large $3\times$ to $5.6\times$ multipliers hold specifically against uniform multi-sample baselines (\texttt{CodeT-8}, \texttt{CodeT-16} on the 40-problem pilot, and \texttt{Maj@8}). Against \texttt{BF-Always-Think}, savings range from $1.20\times$ (GSM8K \texttt{Gate60}) to $1.89\times$ (HumanEval \texttt{PubOnly}), while GSM8K \texttt{Opt40} matches \texttt{BF-Always-Think}'s token total and HumanEval \texttt{Max} uses $1.22\times$ more tokens than \texttt{BF-Always-Think}.
+\end{enumerate}
+
+\section{Conclusion}
+
+SCEB-BF combines zero-token uncertainty gating, public programmatic verification, conditional Tier-1 repair, and clean-slate budget-forced reasoning to improve accuracy while substantially reducing generated tokens relative to uniform sampling baselines (\texttt{CodeT-8}, \texttt{CodeT-16} pilot, \texttt{BoN-PubMV-8}, \texttt{Maj@8}) and lower-budget operating points of \texttt{BF-Always-Think}. Backed by ten kernel-verified Lean 4.36.0 theorems (using standard Lean axioms only) and a stdlib-only verifier reproducing and asserting all 56 full-cohort method rows, all 11 AUROCs (including the 3 pilot AUROCs), all 18 HumanEval-164 and 9 MBPP-120 archived \texttt{stats\_tests}, all 8 GSM8K-100 archived \texttt{mcnemar} records, and all 7 published 10,000-draw PCG64 bootstrap intervals (with the overlapping 40-problem pilot's 12 archived summary \texttt{stats\_tests} authenticated by \texttt{SHA256SUMS.txt}), our results also identify clean-slate versus buggy-code-anchored prompt configuration as a major lever in bounded-budget reasoning repair on code.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

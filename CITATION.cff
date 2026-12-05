@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: "Execution-Guided Entropy-Pruned Test-Time Scaling with Clean-Slate Budget-Forced Reasoning (SCEB-BF)"
+message: "If you use this software, Lean 4 formalization, or benchmark results, please cite this repository."
+type: software
+authors:
+  - family-names: Ahmed
+    given-names: Mustafa
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0009-0006-7874-8328"
+repository-code: "https://github.com/mustafa-sec/sceb-verified-scaling"
+url: "https://github.com/mustafa-sec/sceb-verified-scaling"
+license: MIT

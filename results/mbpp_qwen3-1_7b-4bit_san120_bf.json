@@ -1,0 +1,373 @@
+{
+  "benchmark": "MBPP-Sanitized-120",
+  "model": "mlx-community/Qwen3-1.7B-4bit",
+  "n_problems": 120,
+  "auroc": {
+    "nll_mean": 0.6751918158567775,
+    "pub_plus_nll": 0.943307757885763
+  },
+  "cognitive_anchoring_on_pubfails": {
+    "n_pub_fail": 40,
+    "n_pub_fail_hidden_wrong": 40,
+    "n_pub_fail_already_hidden_pass": 0,
+    "already_hidden_pass_task_ids": [],
+    "fast_1shot_post_attempt_pass": 0,
+    "anchored_bf256_post_attempt_pass": 8,
+    "clean_slate_bf256_post_attempt_pass": 11,
+    "fast_1shot_wrong_to_correct": 0,
+    "anchored_bf256_wrong_to_correct": 8,
+    "clean_slate_bf256_wrong_to_correct": 11,
+    "mcnemar_clean_vs_anchored": {
+      "clean_only": 5,
+      "anch_only": 2,
+      "p_exact": 0.453125
+    }
+  },
+  "quantiles_pub_ok": {
+    "q65": 0.0266145,
+    "q75": 0.0313875,
+    "q85": 0.03977699999999999
+  },
+  "rows": [
+    {
+      "name": "BoN-PubLogP (N=1)",
+      "pass1": 0.575,
+      "solved": 69,
+      "mean_toks": 65.45833333333333,
+      "tok_mult_greedy": 1.0,
+      "tok_mult_bf_think": 0.16693586092574486,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubLogP (N=2)",
+      "pass1": 0.5916666666666667,
+      "solved": 71,
+      "mean_toks": 129.53333333333333,
+      "tok_mult_greedy": 1.9788669637173777,
+      "tok_mult_bf_think": 0.3303438602456752,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubLogP (N=4)",
+      "pass1": 0.5833333333333334,
+      "solved": 70,
+      "mean_toks": 268.525,
+      "tok_mult_greedy": 4.102227880330999,
+      "tok_mult_bf_think": 0.6848089429166488,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubLogP (N=8)",
+      "pass1": 0.625,
+      "solved": 75,
+      "mean_toks": 532.3,
+      "tok_mult_greedy": 8.131890515595162,
+      "tok_mult_bf_think": 1.3575041441747777,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubMV (N=4)",
+      "pass1": 0.5833333333333334,
+      "solved": 70,
+      "mean_toks": 364.28333333333336,
+      "tok_mult_greedy": 5.565117759388925,
+      "tok_mult_bf_think": 0.9290177243167426,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubMV (N=8)",
+      "pass1": 0.625,
+      "solved": 75,
+      "mean_toks": 628.0583333333333,
+      "tok_mult_greedy": 9.594780394653087,
+      "tok_mult_bf_think": 1.6017129255748712,
+      "stats": {}
+    },
+    {
+      "name": "Refine (K=2)",
+      "pass1": 0.575,
+      "solved": 69,
+      "mean_toks": 91.175,
+      "tok_mult_greedy": 1.392870782940802,
+      "tok_mult_bf_think": 0.23252008330853913,
+      "stats": {}
+    },
+    {
+      "name": "BF-Always-Think (256+224)",
+      "pass1": 0.6416666666666667,
+      "solved": 77,
+      "mean_toks": 392.1166666666667,
+      "tok_mult_greedy": 5.990324633991089,
+      "tok_mult_bf_think": 1.0,
+      "stats": {}
+    },
+    {
+      "name": "SCEB-BF PubOnly  (PubFail only)",
+      "pass1": 0.6583333333333333,
+      "solved": 79,
+      "mean_toks": 221.98333333333332,
+      "tok_mult_greedy": 3.3912157861234884,
+      "tok_mult_bf_think": 0.5661155268415012,
+      "stats": {
+        "early_exit": 80,
+        "tier2_bf_think": 38,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "SCEB-BF Lite     (q85)",
+      "pass1": 0.6666666666666666,
+      "solved": 80,
+      "mean_toks": 262.125,
+      "tok_mult_greedy": 4.004455760661999,
+      "tok_mult_bf_think": 0.6684872699451694,
+      "stats": {
+        "early_exit": 68,
+        "tier2_bf_think": 50,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "SCEB-BF Fast     (q75)",
+      "pass1": 0.6666666666666666,
+      "solved": 80,
+      "mean_toks": 285.71666666666664,
+      "tok_mult_greedy": 4.3648631444939525,
+      "tok_mult_bf_think": 0.728652186849152,
+      "stats": {
+        "early_exit": 60,
+        "tier2_bf_think": 58,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "SCEB-BF Balanced (q65)",
+      "pass1": 0.6666666666666666,
+      "solved": 80,
+      "mean_toks": 312.2083333333333,
+      "tok_mult_greedy": 4.769573520050923,
+      "tok_mult_bf_think": 0.7962128618183363,
+      "stats": {
+        "early_exit": 52,
+        "tier2_bf_think": 66,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "Abl: No-EntGate  (always esc)",
+      "pass1": 0.6833333333333333,
+      "solved": 82,
+      "mean_toks": 475.2416666666667,
+      "tok_mult_greedy": 7.260216422660727,
+      "tok_mult_bf_think": 1.2119904790241,
+      "stats": {
+        "tier2_bf_think": 118,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "Abl: AnchoredRep (q65,buggy)",
+      "pass1": 0.6416666666666667,
+      "solved": 77,
+      "mean_toks": 312.7083333333333,
+      "tok_mult_greedy": 4.7772119669000634,
+      "tok_mult_bf_think": 0.7974879925192332,
+      "stats": {
+        "early_exit": 52,
+        "tier2_bf_think": 66,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "Abl: No-FastRep  (q65,no T1)",
+      "pass1": 0.675,
+      "solved": 81,
+      "mean_toks": 294.5416666666667,
+      "tok_mult_greedy": 4.499681731381286,
+      "tok_mult_bf_think": 0.7511582437199813,
+      "stats": {
+        "early_exit": 52,
+        "tier2_bf_think": 68
+      }
+    },
+    {
+      "name": "Abl: No-PubCheck (q65,NLL only)",
+      "pass1": 0.65,
+      "solved": 78,
+      "mean_toks": 236.975,
+      "tok_mult_greedy": 3.620241884150223,
+      "tok_mult_bf_think": 0.6043481956900582,
+      "stats": {
+        "early_exit": 68,
+        "tier2_bf_think": 52
+      }
+    },
+    {
+      "name": "Abl: RandomGate (43% exit)",
+      "pass1": 0.6404000000000001,
+      "solved": 77,
+      "mean_toks": 287.4886916666666,
+      "tok_mult_greedy": 4.39193418204965,
+      "tok_mult_bf_think": 0.7331713138096654,
+      "stats": {
+        "std_pass1": 0.0162,
+        "trials": 1000
+      }
+    }
+  ],
+  "stats_tests": [
+    {
+      "a": "SCEB-BF PubOnly  (PubFail only)",
+      "b": "BoN-PubLogP (N=1)",
+      "a_only": 10,
+      "b_only": 0,
+      "p_exact": 0.001953125,
+      "acc_diff_pp": 8.33,
+      "acc_diff_ci95_pp": [
+        4.17,
+        13.33
+      ],
+      "tok_savings_x": 0.29,
+      "tok_savings_ci95_x": [
+        0.25,
+        0.36
+      ]
+    },
+    {
+      "a": "SCEB-BF PubOnly  (PubFail only)",
+      "b": "BoN-PubMV (N=8)",
+      "a_only": 10,
+      "b_only": 6,
+      "p_exact": 0.454498291015625,
+      "acc_diff_pp": 3.33,
+      "acc_diff_ci95_pp": [
+        -3.33,
+        10.0
+      ],
+      "tok_savings_x": 2.83,
+      "tok_savings_ci95_x": [
+        2.42,
+        3.39
+      ]
+    },
+    {
+      "a": "SCEB-BF PubOnly  (PubFail only)",
+      "b": "BF-Always-Think (256+224)",
+      "a_only": 8,
+      "b_only": 6,
+      "p_exact": 0.79052734375,
+      "acc_diff_pp": 1.67,
+      "acc_diff_ci95_pp": [
+        -4.17,
+        7.5
+      ],
+      "tok_savings_x": 1.77,
+      "tok_savings_ci95_x": [
+        1.46,
+        2.19
+      ]
+    },
+    {
+      "a": "SCEB-BF Lite     (q85)",
+      "b": "BoN-PubMV (N=8)",
+      "a_only": 11,
+      "b_only": 6,
+      "p_exact": 0.332305908203125,
+      "acc_diff_pp": 4.17,
+      "acc_diff_ci95_pp": [
+        -2.5,
+        10.83
+      ],
+      "tok_savings_x": 2.4,
+      "tok_savings_ci95_x": [
+        2.1,
+        2.79
+      ]
+    },
+    {
+      "a": "SCEB-BF Lite     (q85)",
+      "b": "BF-Always-Think (256+224)",
+      "a_only": 8,
+      "b_only": 5,
+      "p_exact": 0.5810546875,
+      "acc_diff_pp": 2.5,
+      "acc_diff_ci95_pp": [
+        -3.33,
+        8.33
+      ],
+      "tok_savings_x": 1.5,
+      "tok_savings_ci95_x": [
+        1.28,
+        1.79
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "BoN-PubLogP (N=1)",
+      "a_only": 11,
+      "b_only": 0,
+      "p_exact": 0.0009765625,
+      "acc_diff_pp": 9.17,
+      "acc_diff_ci95_pp": [
+        4.17,
+        15.0
+      ],
+      "tok_savings_x": 0.21,
+      "tok_savings_ci95_x": [
+        0.19,
+        0.24
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "BoN-PubMV (N=8)",
+      "a_only": 11,
+      "b_only": 6,
+      "p_exact": 0.332305908203125,
+      "acc_diff_pp": 4.17,
+      "acc_diff_ci95_pp": [
+        -2.5,
+        10.83
+      ],
+      "tok_savings_x": 2.01,
+      "tok_savings_ci95_x": [
+        1.8,
+        2.27
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "BF-Always-Think (256+224)",
+      "a_only": 8,
+      "b_only": 5,
+      "p_exact": 0.5810546875,
+      "acc_diff_pp": 2.5,
+      "acc_diff_ci95_pp": [
+        -3.33,
+        8.33
+      ],
+      "tok_savings_x": 1.26,
+      "tok_savings_ci95_x": [
+        1.1,
+        1.46
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "Abl: AnchoredRep (q65,buggy)",
+      "a_only": 5,
+      "b_only": 2,
+      "p_exact": 0.453125,
+      "acc_diff_pp": 2.5,
+      "acc_diff_ci95_pp": [
+        -1.67,
+        6.67
+      ],
+      "tok_savings_x": 1.0,
+      "tok_savings_ci95_x": [
+        0.98,
+        1.03
+      ]
+    }
+  ]
+}

@@ -1,0 +1,635 @@
+{
+  "model": "mlx-community/Qwen3-1.7B-4bit",
+  "n_problems": 164,
+  "auroc": {
+    "nll_mean": 0.606816479400749,
+    "nll_max": 0.5925093632958801,
+    "pub_plus_nll": 0.8077902621722847
+  },
+  "cognitive_anchoring_on_pubfails": {
+    "n_pub_fail": 42,
+    "n_pub_fail_hidden_wrong": 40,
+    "n_pub_fail_already_hidden_pass": 2,
+    "already_hidden_pass_task_ids": [
+      "HumanEval/47",
+      "HumanEval/116"
+    ],
+    "fast_1shot_post_attempt_pass": 6,
+    "anchored_bf256_post_attempt_pass": 5,
+    "clean_slate_bf256_post_attempt_pass": 15,
+    "fast_1shot_wrong_to_correct": 4,
+    "anchored_bf256_wrong_to_correct": 3,
+    "clean_slate_bf256_wrong_to_correct": 13,
+    "mcnemar_clean_vs_anchored": {
+      "clean_only": 11,
+      "anch_only": 1,
+      "p_exact": 0.00634765625
+    }
+  },
+  "quantiles_pub_ok": {
+    "q55": 0.018783,
+    "q65": 0.02027,
+    "q75": 0.0244425,
+    "q85": 0.031098499999999994,
+    "q95": 0.04790099999999997
+  },
+  "rows": [
+    {
+      "name": "BoN-PubLogP (N=1)",
+      "pass1": 0.5426829268292683,
+      "solved": 89,
+      "mean_toks": 85.6951219512195,
+      "tok_mult_greedy": 1.0,
+      "tok_mult_bf_think": 0.2229484271142345,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubLogP (N=2)",
+      "pass1": 0.5609756097560976,
+      "solved": 92,
+      "mean_toks": 172.15853658536585,
+      "tok_mult_greedy": 2.0089654190977657,
+      "tok_mult_bf_think": 0.44789568031473576,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubLogP (N=4)",
+      "pass1": 0.6036585365853658,
+      "solved": 99,
+      "mean_toks": 344.0182926829268,
+      "tok_mult_greedy": 4.014444286324179,
+      "tok_mult_bf_think": 0.8950140393737012,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubLogP (N=8)",
+      "pass1": 0.5975609756097561,
+      "solved": 98,
+      "mean_toks": 680.3536585365854,
+      "tok_mult_greedy": 7.939234381670699,
+      "tok_mult_bf_think": 1.7700398178847343,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubMV (N=4)",
+      "pass1": 0.5914634146341463,
+      "solved": 97,
+      "mean_toks": 429.5121951219512,
+      "tok_mult_greedy": 5.012096200370002,
+      "tok_mult_bf_think": 1.117438964417723,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubMV (N=8)",
+      "pass1": 0.6097560975609756,
+      "solved": 100,
+      "mean_toks": 765.8475609756098,
+      "tok_mult_greedy": 8.936886295716523,
+      "tok_mult_bf_think": 1.992464742928756,
+      "stats": {}
+    },
+    {
+      "name": "BoN-CodeT (N=4)",
+      "pass1": 0.6036585365853658,
+      "solved": 99,
+      "mean_toks": 482.5182926829268,
+      "tok_mult_greedy": 5.630638963996016,
+      "tok_mult_bf_think": 1.2553421006710344,
+      "stats": {}
+    },
+    {
+      "name": "BoN-CodeT (N=8)",
+      "pass1": 0.6158536585365854,
+      "solved": 101,
+      "mean_toks": 818.8536585365854,
+      "tok_mult_greedy": 9.555429059342536,
+      "tok_mult_bf_think": 2.1303678791820677,
+      "stats": {}
+    },
+    {
+      "name": "Refine (K=2)",
+      "pass1": 0.5670731707317073,
+      "solved": 93,
+      "mean_toks": 111.14634146341463,
+      "tok_mult_greedy": 1.2969972961434468,
+      "tok_mult_bf_think": 0.28916350714659644,
+      "stats": {}
+    },
+    {
+      "name": "Refine (K=3)",
+      "pass1": 0.5670731707317073,
+      "solved": 93,
+      "mean_toks": 135.0121951219512,
+      "tok_mult_greedy": 1.5754945211327736,
+      "tok_mult_bf_think": 0.3512540254136459,
+      "stats": {}
+    },
+    {
+      "name": "BF-Always-Think (256+224)",
+      "pass1": 0.5853658536585366,
+      "solved": 96,
+      "mean_toks": 384.3719512195122,
+      "tok_mult_greedy": 4.485342251316352,
+      "tok_mult_bf_think": 1.0,
+      "stats": {}
+    },
+    {
+      "name": "BF-Always-Think + Retry384",
+      "pass1": 0.6280487804878049,
+      "solved": 103,
+      "mean_toks": 549.9512195121952,
+      "tok_mult_greedy": 6.41753237512452,
+      "tok_mult_bf_think": 1.4307787489886894,
+      "stats": {}
+    },
+    {
+      "name": "SCEB-BF PubOnly  (PubFail only)",
+      "pass1": 0.6341463414634146,
+      "solved": 104,
+      "mean_toks": 203.89634146341464,
+      "tok_mult_greedy": 2.3793226127792804,
+      "tok_mult_bf_think": 0.5304662341164713,
+      "stats": {
+        "early_exit": 122,
+        "tier1_fast_rep_called": 42,
+        "tier2_bf_think": 38,
+        "tier1_fast_rep_exit": 4
+      }
+    },
+    {
+      "name": "SCEB-BF Ultra    (q95)",
+      "pass1": 0.6341463414634146,
+      "solved": 104,
+      "mean_toks": 220.5,
+      "tok_mult_greedy": 2.5730752810587734,
+      "tok_mult_bf_think": 0.5736630867585704,
+      "stats": {
+        "early_exit": 115,
+        "tier1_fast_rep_called": 42,
+        "tier2_bf_think": 45,
+        "tier1_fast_rep_exit": 4
+      }
+    },
+    {
+      "name": "SCEB-BF Lite     (q85)",
+      "pass1": 0.6463414634146342,
+      "solved": 106,
+      "mean_toks": 250.22560975609755,
+      "tok_mult_greedy": 2.9199516151985203,
+      "tok_mult_bf_think": 0.6509986198581785,
+      "stats": {
+        "early_exit": 103,
+        "tier1_fast_rep_called": 42,
+        "tier2_bf_think": 57,
+        "tier1_fast_rep_exit": 4
+      }
+    },
+    {
+      "name": "SCEB-BF Fast     (q75)",
+      "pass1": 0.6402439024390244,
+      "solved": 105,
+      "mean_toks": 278.9207317073171,
+      "tok_mult_greedy": 3.2548029030880894,
+      "tok_mult_bf_think": 0.7256531878103336,
+      "stats": {
+        "early_exit": 91,
+        "tier1_fast_rep_called": 42,
+        "tier2_bf_think": 69,
+        "tier1_fast_rep_exit": 4
+      }
+    },
+    {
+      "name": "SCEB-BF Balanced (q65)",
+      "pass1": 0.6524390243902439,
+      "solved": 107,
+      "mean_toks": 305.4756097560976,
+      "tok_mult_greedy": 3.5646790949195966,
+      "tok_mult_bf_think": 0.794739597379317,
+      "stats": {
+        "early_exit": 80,
+        "tier1_fast_rep_called": 42,
+        "tier2_bf_think": 80,
+        "tier1_fast_rep_exit": 4
+      }
+    },
+    {
+      "name": "SCEB-BF StrictP  (q65,Pub>0)",
+      "pass1": 0.676829268292683,
+      "solved": 111,
+      "mean_toks": 374.3536585365854,
+      "tok_mult_greedy": 4.368436032446279,
+      "tok_mult_bf_think": 0.9739359423830449,
+      "stats": {
+        "early_exit": 51,
+        "tier1_fast_rep_called": 42,
+        "tier2_bf_think": 109,
+        "tier1_fast_rep_exit": 4
+      }
+    },
+    {
+      "name": "SCEB-BF DiffOr   (q65,Diff160)",
+      "pass1": 0.6646341463414634,
+      "solved": 109,
+      "mean_toks": 358.2926829268293,
+      "tok_mult_greedy": 4.181016080831081,
+      "tok_mult_bf_think": 0.9321509589606105,
+      "stats": {
+        "early_exit": 80,
+        "tier1_fast_rep_called": 42,
+        "tier2_bf_think": 80,
+        "diff_B": 9,
+        "diff_A": 10,
+        "unanimous_agree": 34,
+        "tier1_fast_rep_exit": 4,
+        "diff_NEITHER": 1,
+        "diff_win": 2
+      }
+    },
+    {
+      "name": "SCEB-BF Max      (q65,Retry)",
+      "pass1": 0.6829268292682927,
+      "solved": 112,
+      "mean_toks": 468.140243902439,
+      "tok_mult_greedy": 5.462857549452114,
+      "tok_mult_bf_think": 1.2179354981994701,
+      "stats": {
+        "early_exit": 51,
+        "tier1_fast_rep_called": 42,
+        "tier2_bf_think": 109,
+        "tier3_retry": 27,
+        "tier1_fast_rep_exit": 4
+      }
+    },
+    {
+      "name": "Abl: No-EntGate  (always esc)",
+      "pass1": 0.6707317073170732,
+      "solved": 110,
+      "mean_toks": 487.4817073170732,
+      "tok_mult_greedy": 5.688558417532375,
+      "tok_mult_bf_think": 1.268255151736282,
+      "stats": {
+        "tier2_bf_think": 160,
+        "tier1_fast_rep_called": 42,
+        "tier1_fast_rep_exit": 4
+      }
+    },
+    {
+      "name": "Abl: AnchoredRep (q65,buggy)",
+      "pass1": 0.5853658536585366,
+      "solved": 96,
+      "mean_toks": 309.2621951219512,
+      "tok_mult_greedy": 3.608865803330013,
+      "tok_mult_bf_think": 0.8045909545187746,
+      "stats": {
+        "early_exit": 80,
+        "tier1_fast_rep_called": 42,
+        "tier2_bf_think": 80,
+        "tier1_fast_rep_exit": 4
+      }
+    },
+    {
+      "name": "Abl: No-FastRep  (q65,no T1)",
+      "pass1": 0.6402439024390244,
+      "solved": 105,
+      "mean_toks": 288.0609756097561,
+      "tok_mult_greedy": 3.361462928703572,
+      "tok_mult_bf_think": 0.7494328727572696,
+      "stats": {
+        "early_exit": 80,
+        "tier2_bf_think": 84
+      }
+    },
+    {
+      "name": "Abl: No-PubCheck (q65,NLL only)",
+      "pass1": 0.5853658536585366,
+      "solved": 96,
+      "mean_toks": 227.71341463414635,
+      "tok_mult_greedy": 2.657250604810019,
+      "tok_mult_bf_think": 0.592429842790742,
+      "stats": {
+        "early_exit": 106,
+        "tier2_bf_think": 58
+      }
+    },
+    {
+      "name": "Abl: RandomGate (49% exit)",
+      "pass1": 0.6025731707317072,
+      "solved": 99,
+      "mean_toks": 282.4988719512195,
+      "tok_mult_greedy": 3.296557207912338,
+      "tok_mult_bf_think": 0.7349622443961482,
+      "stats": {
+        "std_pass1": 0.0156,
+        "trials": 1000
+      }
+    }
+  ],
+  "stats_tests": [
+    {
+      "a": "SCEB-BF Ultra    (q95)",
+      "b": "BoN-PubLogP (N=1)",
+      "a_only": 15,
+      "b_only": 0,
+      "p_exact": 6.103515625e-05,
+      "acc_diff_pp": 9.15,
+      "acc_diff_ci95_pp": [
+        4.88,
+        14.02
+      ],
+      "tok_savings_x": 0.39,
+      "tok_savings_ci95_x": [
+        0.34,
+        0.45
+      ]
+    },
+    {
+      "a": "SCEB-BF Ultra    (q95)",
+      "b": "BoN-CodeT (N=8)",
+      "a_only": 6,
+      "b_only": 3,
+      "p_exact": 0.5078125,
+      "acc_diff_pp": 1.83,
+      "acc_diff_ci95_pp": [
+        -1.83,
+        5.49
+      ],
+      "tok_savings_x": 3.71,
+      "tok_savings_ci95_x": [
+        3.23,
+        4.34
+      ]
+    },
+    {
+      "a": "SCEB-BF Ultra    (q95)",
+      "b": "BF-Always-Think (256+224)",
+      "a_only": 18,
+      "b_only": 10,
+      "p_exact": 0.1849333420395851,
+      "acc_diff_pp": 4.88,
+      "acc_diff_ci95_pp": [
+        -1.22,
+        10.98
+      ],
+      "tok_savings_x": 1.74,
+      "tok_savings_ci95_x": [
+        1.49,
+        2.08
+      ]
+    },
+    {
+      "a": "SCEB-BF Lite     (q85)",
+      "b": "BoN-PubLogP (N=1)",
+      "a_only": 17,
+      "b_only": 0,
+      "p_exact": 1.52587890625e-05,
+      "acc_diff_pp": 10.37,
+      "acc_diff_ci95_pp": [
+        6.1,
+        15.24
+      ],
+      "tok_savings_x": 0.34,
+      "tok_savings_ci95_x": [
+        0.3,
+        0.39
+      ]
+    },
+    {
+      "a": "SCEB-BF Lite     (q85)",
+      "b": "BoN-CodeT (N=8)",
+      "a_only": 8,
+      "b_only": 3,
+      "p_exact": 0.2265625,
+      "acc_diff_pp": 3.05,
+      "acc_diff_ci95_pp": [
+        -0.61,
+        7.32
+      ],
+      "tok_savings_x": 3.27,
+      "tok_savings_ci95_x": [
+        2.89,
+        3.76
+      ]
+    },
+    {
+      "a": "SCEB-BF Lite     (q85)",
+      "b": "BF-Always-Think (256+224)",
+      "a_only": 18,
+      "b_only": 8,
+      "p_exact": 0.07551869750022888,
+      "acc_diff_pp": 6.1,
+      "acc_diff_ci95_pp": [
+        0.0,
+        12.2
+      ],
+      "tok_savings_x": 1.54,
+      "tok_savings_ci95_x": [
+        1.33,
+        1.79
+      ]
+    },
+    {
+      "a": "SCEB-BF Fast     (q75)",
+      "b": "BoN-PubLogP (N=1)",
+      "a_only": 18,
+      "b_only": 2,
+      "p_exact": 0.0004024505615234375,
+      "acc_diff_pp": 9.76,
+      "acc_diff_ci95_pp": [
+        4.88,
+        15.24
+      ],
+      "tok_savings_x": 0.31,
+      "tok_savings_ci95_x": [
+        0.27,
+        0.35
+      ]
+    },
+    {
+      "a": "SCEB-BF Fast     (q75)",
+      "b": "BoN-CodeT (N=8)",
+      "a_only": 9,
+      "b_only": 5,
+      "p_exact": 0.4239501953125,
+      "acc_diff_pp": 2.44,
+      "acc_diff_ci95_pp": [
+        -1.83,
+        7.32
+      ],
+      "tok_savings_x": 2.94,
+      "tok_savings_ci95_x": [
+        2.63,
+        3.32
+      ]
+    },
+    {
+      "a": "SCEB-BF Fast     (q75)",
+      "b": "BF-Always-Think (256+224)",
+      "a_only": 16,
+      "b_only": 7,
+      "p_exact": 0.0931396484375,
+      "acc_diff_pp": 5.49,
+      "acc_diff_ci95_pp": [
+        0.0,
+        10.98
+      ],
+      "tok_savings_x": 1.38,
+      "tok_savings_ci95_x": [
+        1.21,
+        1.59
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "BoN-PubLogP (N=1)",
+      "a_only": 20,
+      "b_only": 2,
+      "p_exact": 0.00012111663818359375,
+      "acc_diff_pp": 10.98,
+      "acc_diff_ci95_pp": [
+        6.1,
+        16.46
+      ],
+      "tok_savings_x": 0.28,
+      "tok_savings_ci95_x": [
+        0.25,
+        0.31
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "BoN-CodeT (N=8)",
+      "a_only": 11,
+      "b_only": 5,
+      "p_exact": 0.210113525390625,
+      "acc_diff_pp": 3.66,
+      "acc_diff_ci95_pp": [
+        -1.22,
+        8.54
+      ],
+      "tok_savings_x": 2.68,
+      "tok_savings_ci95_x": [
+        2.43,
+        2.99
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "BoN-PubLogP (N=8)",
+      "a_only": 12,
+      "b_only": 3,
+      "p_exact": 0.03515625,
+      "acc_diff_pp": 5.49,
+      "acc_diff_ci95_pp": [
+        1.22,
+        10.37
+      ],
+      "tok_savings_x": 2.23,
+      "tok_savings_ci95_x": [
+        2.02,
+        2.48
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "BF-Always-Think (256+224)",
+      "a_only": 16,
+      "b_only": 5,
+      "p_exact": 0.02660369873046875,
+      "acc_diff_pp": 6.71,
+      "acc_diff_ci95_pp": [
+        1.22,
+        12.2
+      ],
+      "tok_savings_x": 1.26,
+      "tok_savings_ci95_x": [
+        1.12,
+        1.43
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "Abl: AnchoredRep (q65,buggy)",
+      "a_only": 11,
+      "b_only": 0,
+      "p_exact": 0.0009765625,
+      "acc_diff_pp": 6.71,
+      "acc_diff_ci95_pp": [
+        3.05,
+        10.98
+      ],
+      "tok_savings_x": 1.01,
+      "tok_savings_ci95_x": [
+        0.99,
+        1.04
+      ]
+    },
+    {
+      "a": "SCEB-BF Max      (q65,Retry)",
+      "b": "BoN-PubLogP (N=1)",
+      "a_only": 26,
+      "b_only": 3,
+      "p_exact": 1.5236437320709229e-05,
+      "acc_diff_pp": 14.02,
+      "acc_diff_ci95_pp": [
+        7.93,
+        20.12
+      ],
+      "tok_savings_x": 0.18,
+      "tok_savings_ci95_x": [
+        0.16,
+        0.21
+      ]
+    },
+    {
+      "a": "SCEB-BF Max      (q65,Retry)",
+      "b": "BoN-CodeT (N=8)",
+      "a_only": 16,
+      "b_only": 5,
+      "p_exact": 0.02660369873046875,
+      "acc_diff_pp": 6.71,
+      "acc_diff_ci95_pp": [
+        1.22,
+        12.2
+      ],
+      "tok_savings_x": 1.75,
+      "tok_savings_ci95_x": [
+        1.58,
+        1.96
+      ]
+    },
+    {
+      "a": "SCEB-BF Max      (q65,Retry)",
+      "b": "BF-Always-Think (256+224)",
+      "a_only": 16,
+      "b_only": 0,
+      "p_exact": 3.0517578125e-05,
+      "acc_diff_pp": 9.76,
+      "acc_diff_ci95_pp": [
+        5.49,
+        14.63
+      ],
+      "tok_savings_x": 0.82,
+      "tok_savings_ci95_x": [
+        0.73,
+        0.93
+      ]
+    },
+    {
+      "a": "SCEB-BF Max      (q65,Retry)",
+      "b": "BF-Always-Think + Retry384",
+      "a_only": 11,
+      "b_only": 2,
+      "p_exact": 0.0224609375,
+      "acc_diff_pp": 5.49,
+      "acc_diff_ci95_pp": [
+        1.22,
+        9.76
+      ],
+      "tok_savings_x": 1.17,
+      "tok_savings_ci95_x": [
+        1.07,
+        1.31
+      ]
+    }
+  ]
+}

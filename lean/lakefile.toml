@@ -1,0 +1,6 @@
+name = "SCEBTheory"
+version = "0.1.0"
+defaultTargets = ["SCEBTheory"]
+
+[[lean_lib]]
+name = "SCEBTheory"

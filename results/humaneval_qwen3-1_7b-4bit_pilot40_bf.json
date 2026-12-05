@@ -1,0 +1,538 @@
+{
+  "model": "mlx-community/Qwen3-1.7B-4bit",
+  "n_problems": 40,
+  "auroc": {
+    "nll_mean": 0.7472527472527473,
+    "nll_max": 0.6936813186813187,
+    "pub_plus_nll": 0.9368131868131868
+  },
+  "cognitive_anchoring_on_pubfails": {
+    "n_pub_fail": 11,
+    "n_pub_fail_hidden_wrong": 11,
+    "n_pub_fail_already_hidden_pass": 0,
+    "already_hidden_pass_task_ids": [],
+    "fast_1shot_post_attempt_pass": 2,
+    "anchored_bf256_post_attempt_pass": 1,
+    "clean_slate_bf256_post_attempt_pass": 4,
+    "fast_1shot_wrong_to_correct": 2,
+    "anchored_bf256_wrong_to_correct": 1,
+    "clean_slate_bf256_wrong_to_correct": 4,
+    "mcnemar_clean_vs_anchored": {
+      "clean_only": 3,
+      "anch_only": 0,
+      "p_exact": 0.25
+    }
+  },
+  "quantiles_pub_ok": {
+    "q55": 0.007700000000000001,
+    "q65": 0.010835999999999998,
+    "q75": 0.01989,
+    "q85": 0.022504000000000003
+  },
+  "rows": [
+    {
+      "name": "BoN-PubLogP (N=1)",
+      "pass1": 0.65,
+      "solved": 26,
+      "mean_toks": 77.975,
+      "tok_mult_greedy": 1.0,
+      "tok_mult_bf_think": 0.2105440799243958,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubLogP (N=2)",
+      "pass1": 0.7,
+      "solved": 28,
+      "mean_toks": 159.45,
+      "tok_mult_greedy": 2.0448861814684194,
+      "tok_mult_bf_think": 0.43053867962737946,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubLogP (N=4)",
+      "pass1": 0.725,
+      "solved": 29,
+      "mean_toks": 323.925,
+      "tok_mult_greedy": 4.154216094902213,
+      "tok_mult_bf_think": 0.874645605508303,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubLogP (N=8)",
+      "pass1": 0.725,
+      "solved": 29,
+      "mean_toks": 634.375,
+      "tok_mult_greedy": 8.13562039115101,
+      "tok_mult_bf_think": 1.7129067098690427,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubLogP (N=16)",
+      "pass1": 0.725,
+      "solved": 29,
+      "mean_toks": 1269.35,
+      "tok_mult_greedy": 16.278935556268035,
+      "tok_mult_bf_think": 3.4274335088429857,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubMV (N=4)",
+      "pass1": 0.725,
+      "solved": 29,
+      "mean_toks": 414.325,
+      "tok_mult_greedy": 5.3135620391151015,
+      "tok_mult_bf_think": 1.1187390306466856,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubMV (N=8)",
+      "pass1": 0.725,
+      "solved": 29,
+      "mean_toks": 724.775,
+      "tok_mult_greedy": 9.294966335363899,
+      "tok_mult_bf_think": 1.9570001350074253,
+      "stats": {}
+    },
+    {
+      "name": "BoN-PubMV (N=16)",
+      "pass1": 0.725,
+      "solved": 29,
+      "mean_toks": 1359.75,
+      "tok_mult_greedy": 17.438281500480926,
+      "tok_mult_bf_think": 3.6715269339813688,
+      "stats": {}
+    },
+    {
+      "name": "BoN-CodeT (N=4)",
+      "pass1": 0.725,
+      "solved": 29,
+      "mean_toks": 470.525,
+      "tok_mult_greedy": 6.034305867265149,
+      "tok_mult_bf_think": 1.270487376805724,
+      "stats": {}
+    },
+    {
+      "name": "BoN-CodeT (N=8)",
+      "pass1": 0.725,
+      "solved": 29,
+      "mean_toks": 780.975,
+      "tok_mult_greedy": 10.015710163513948,
+      "tok_mult_bf_think": 2.1087484811664643,
+      "stats": {}
+    },
+    {
+      "name": "BoN-CodeT (N=16)",
+      "pass1": 0.725,
+      "solved": 29,
+      "mean_toks": 1415.95,
+      "tok_mult_greedy": 18.159025328630975,
+      "tok_mult_bf_think": 3.8232752801404075,
+      "stats": {}
+    },
+    {
+      "name": "Refine (K=2)",
+      "pass1": 0.7,
+      "solved": 28,
+      "mean_toks": 111.1,
+      "tok_mult_greedy": 1.4248156460403976,
+      "tok_mult_bf_think": 0.2999864992574591,
+      "stats": {}
+    },
+    {
+      "name": "Refine (K=3)",
+      "pass1": 0.7,
+      "solved": 28,
+      "mean_toks": 140.475,
+      "tok_mult_greedy": 1.801538954793203,
+      "tok_mult_bf_think": 0.37930336168489265,
+      "stats": {}
+    },
+    {
+      "name": "Always-Think Unconst (1024)",
+      "pass1": 0.15,
+      "solved": 6,
+      "mean_toks": 985.075,
+      "tok_mult_greedy": 12.633215774286631,
+      "tok_mult_bf_think": 2.6598487916835425,
+      "stats": {
+        "trunc": 33
+      }
+    },
+    {
+      "name": "BF-Always-Think (256+224)",
+      "pass1": 0.775,
+      "solved": 31,
+      "mean_toks": 370.35,
+      "tok_mult_greedy": 4.7495992305226045,
+      "tok_mult_bf_think": 1.0,
+      "stats": {}
+    },
+    {
+      "name": "BF-Always-Think + Retry384",
+      "pass1": 0.8,
+      "solved": 32,
+      "mean_toks": 499.875,
+      "tok_mult_greedy": 6.410708560436038,
+      "tok_mult_bf_think": 1.3497367355204535,
+      "stats": {}
+    },
+    {
+      "name": "SCEB-BF Lite     (q85)",
+      "pass1": 0.8,
+      "solved": 32,
+      "mean_toks": 251.025,
+      "tok_mult_greedy": 3.2193010580314207,
+      "tok_mult_bf_think": 0.6778047792628594,
+      "stats": {
+        "early_exit": 24,
+        "tier1_fast_rep_called": 11,
+        "tier2_bf_think": 14,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "SCEB-BF Fast     (q75)",
+      "pass1": 0.8,
+      "solved": 32,
+      "mean_toks": 270.6,
+      "tok_mult_greedy": 3.4703430586726522,
+      "tok_mult_bf_think": 0.7306601863102471,
+      "stats": {
+        "early_exit": 22,
+        "tier1_fast_rep_called": 11,
+        "tier2_bf_think": 16,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "SCEB-BF Balanced (q65)",
+      "pass1": 0.8,
+      "solved": 32,
+      "mean_toks": 300.05,
+      "tok_mult_greedy": 3.848028214171209,
+      "tok_mult_bf_think": 0.8101795598757932,
+      "stats": {
+        "early_exit": 19,
+        "tier1_fast_rep_called": 11,
+        "tier2_bf_think": 19,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "SCEB-BF StrictP  (q65,Pub>0)",
+      "pass1": 0.8,
+      "solved": 32,
+      "mean_toks": 300.05,
+      "tok_mult_greedy": 3.848028214171209,
+      "tok_mult_bf_think": 0.8101795598757932,
+      "stats": {
+        "early_exit": 19,
+        "tier1_fast_rep_called": 11,
+        "tier2_bf_think": 19,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "SCEB-BF DiffOr   (q65,Diff160)",
+      "pass1": 0.8,
+      "solved": 32,
+      "mean_toks": 359.4,
+      "tok_mult_greedy": 4.609169605642834,
+      "tok_mult_bf_think": 0.9704333738355608,
+      "stats": {
+        "early_exit": 19,
+        "tier1_fast_rep_called": 11,
+        "tier2_bf_think": 19,
+        "diff_B": 2,
+        "diff_A": 3,
+        "unanimous_agree": 8,
+        "tier1_fast_rep_exit": 2,
+        "diff_NEITHER": 1
+      }
+    },
+    {
+      "name": "SCEB-BF Max      (q65,Retry)",
+      "pass1": 0.8,
+      "solved": 32,
+      "mean_toks": 390.5,
+      "tok_mult_greedy": 5.008015389547932,
+      "tok_mult_bf_think": 1.0544079924395842,
+      "stats": {
+        "early_exit": 19,
+        "tier1_fast_rep_called": 11,
+        "tier2_bf_think": 19,
+        "tier3_retry": 6,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "Abl: No-EntGate  (always esc)",
+      "pass1": 0.8,
+      "solved": 32,
+      "mean_toks": 463.85,
+      "tok_mult_greedy": 5.948701506893236,
+      "tok_mult_bf_think": 1.2524638855137031,
+      "stats": {
+        "tier2_bf_think": 38,
+        "tier1_fast_rep_called": 11,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "Abl: AnchoredRep (q65,buggy)",
+      "pass1": 0.725,
+      "solved": 29,
+      "mean_toks": 308.475,
+      "tok_mult_greedy": 3.956075665277333,
+      "tok_mult_bf_think": 0.8329283110571082,
+      "stats": {
+        "early_exit": 19,
+        "tier1_fast_rep_called": 11,
+        "tier2_bf_think": 19,
+        "tier1_fast_rep_exit": 2
+      }
+    },
+    {
+      "name": "Abl: No-FastRep  (q65,no T1)",
+      "pass1": 0.775,
+      "solved": 31,
+      "mean_toks": 284.525,
+      "tok_mult_greedy": 3.648925937800577,
+      "tok_mult_bf_think": 0.7682597542864856,
+      "stats": {
+        "early_exit": 19,
+        "tier2_bf_think": 21
+      }
+    },
+    {
+      "name": "Abl: No-PubCheck (q65,NLL only)",
+      "pass1": 0.725,
+      "solved": 29,
+      "mean_toks": 248.9,
+      "tok_mult_greedy": 3.1920487335684515,
+      "tok_mult_bf_think": 0.6720669636830026,
+      "stats": {
+        "early_exit": 23,
+        "tier2_bf_think": 17
+      }
+    },
+    {
+      "name": "Abl: RandomGate (48% exit)",
+      "pass1": 0.7152749999999999,
+      "solved": 29,
+      "mean_toks": 272.31885,
+      "tok_mult_greedy": 3.4923866623917923,
+      "tok_mult_bf_think": 0.7353013365735115,
+      "stats": {
+        "std_pass1": 0.0265,
+        "trials": 1000
+      }
+    }
+  ],
+  "stats_tests": [
+    {
+      "a": "SCEB-BF Fast     (q75)",
+      "b": "BoN-PubLogP (N=1)",
+      "a_only": 6,
+      "b_only": 0,
+      "p_exact": 0.03125,
+      "acc_diff_pp": 15.0,
+      "acc_diff_ci95_pp": [
+        5.0,
+        27.5
+      ],
+      "tok_savings_x": 0.29,
+      "tok_savings_ci95_x": [
+        0.24,
+        0.36
+      ]
+    },
+    {
+      "a": "SCEB-BF Fast     (q75)",
+      "b": "BoN-CodeT (N=16)",
+      "a_only": 3,
+      "b_only": 0,
+      "p_exact": 0.25,
+      "acc_diff_pp": 7.5,
+      "acc_diff_ci95_pp": [
+        0.0,
+        17.5
+      ],
+      "tok_savings_x": 5.23,
+      "tok_savings_ci95_x": [
+        4.42,
+        6.63
+      ]
+    },
+    {
+      "a": "SCEB-BF Fast     (q75)",
+      "b": "BF-Always-Think (256+224)",
+      "a_only": 1,
+      "b_only": 0,
+      "p_exact": 1.0,
+      "acc_diff_pp": 2.5,
+      "acc_diff_ci95_pp": [
+        0.0,
+        7.5
+      ],
+      "tok_savings_x": 1.37,
+      "tok_savings_ci95_x": [
+        1.06,
+        1.94
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "BoN-PubLogP (N=1)",
+      "a_only": 6,
+      "b_only": 0,
+      "p_exact": 0.03125,
+      "acc_diff_pp": 15.0,
+      "acc_diff_ci95_pp": [
+        5.0,
+        27.5
+      ],
+      "tok_savings_x": 0.26,
+      "tok_savings_ci95_x": [
+        0.22,
+        0.31
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "BoN-CodeT (N=16)",
+      "a_only": 3,
+      "b_only": 0,
+      "p_exact": 0.25,
+      "acc_diff_pp": 7.5,
+      "acc_diff_ci95_pp": [
+        0.0,
+        17.5
+      ],
+      "tok_savings_x": 4.72,
+      "tok_savings_ci95_x": [
+        4.06,
+        5.72
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "BoN-PubLogP (N=16)",
+      "a_only": 3,
+      "b_only": 0,
+      "p_exact": 0.25,
+      "acc_diff_pp": 7.5,
+      "acc_diff_ci95_pp": [
+        0.0,
+        17.5
+      ],
+      "tok_savings_x": 4.23,
+      "tok_savings_ci95_x": [
+        3.65,
+        5.08
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "BF-Always-Think (256+224)",
+      "a_only": 1,
+      "b_only": 0,
+      "p_exact": 1.0,
+      "acc_diff_pp": 2.5,
+      "acc_diff_ci95_pp": [
+        0.0,
+        7.5
+      ],
+      "tok_savings_x": 1.23,
+      "tok_savings_ci95_x": [
+        0.98,
+        1.68
+      ]
+    },
+    {
+      "a": "SCEB-BF Balanced (q65)",
+      "b": "Abl: AnchoredRep (q65,buggy)",
+      "a_only": 3,
+      "b_only": 0,
+      "p_exact": 0.25,
+      "acc_diff_pp": 7.5,
+      "acc_diff_ci95_pp": [
+        0.0,
+        17.5
+      ],
+      "tok_savings_x": 1.03,
+      "tok_savings_ci95_x": [
+        1.0,
+        1.07
+      ]
+    },
+    {
+      "a": "SCEB-BF Max      (q65,Retry)",
+      "b": "BoN-PubLogP (N=1)",
+      "a_only": 6,
+      "b_only": 0,
+      "p_exact": 0.03125,
+      "acc_diff_pp": 15.0,
+      "acc_diff_ci95_pp": [
+        5.0,
+        27.5
+      ],
+      "tok_savings_x": 0.2,
+      "tok_savings_ci95_x": [
+        0.16,
+        0.26
+      ]
+    },
+    {
+      "a": "SCEB-BF Max      (q65,Retry)",
+      "b": "BoN-CodeT (N=16)",
+      "a_only": 3,
+      "b_only": 0,
+      "p_exact": 0.25,
+      "acc_diff_pp": 7.5,
+      "acc_diff_ci95_pp": [
+        0.0,
+        17.5
+      ],
+      "tok_savings_x": 3.63,
+      "tok_savings_ci95_x": [
+        2.95,
+        4.79
+      ]
+    },
+    {
+      "a": "SCEB-BF Max      (q65,Retry)",
+      "b": "BF-Always-Think (256+224)",
+      "a_only": 1,
+      "b_only": 0,
+      "p_exact": 1.0,
+      "acc_diff_pp": 2.5,
+      "acc_diff_ci95_pp": [
+        0.0,
+        7.5
+      ],
+      "tok_savings_x": 0.95,
+      "tok_savings_ci95_x": [
+        0.71,
+        1.4
+      ]
+    },
+    {
+      "a": "SCEB-BF Max      (q65,Retry)",
+      "b": "BF-Always-Think + Retry384",
+      "a_only": 1,
+      "b_only": 1,
+      "p_exact": 1.0,
+      "acc_diff_pp": 0.0,
+      "acc_diff_ci95_pp": [
+        -7.5,
+        7.5
+      ],
+      "tok_savings_x": 1.28,
+      "tok_savings_ci95_x": [
+        1.03,
+        1.75
+      ]
+    }
+  ]
+}

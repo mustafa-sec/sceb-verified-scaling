@@ -1,0 +1,230 @@
+{
+  "model": "mlx-community/Qwen3-1.7B-4bit",
+  "n_problems": 100,
+  "auroc": {
+    "nll_mean": 0.7397802197802198,
+    "nll_max": 0.6756043956043956,
+    "sympy_plus_nll": 0.7076923076923077
+  },
+  "rows": [
+    {
+      "name": "Greedy Fast CoT (N=1)",
+      "acc": 0.65,
+      "solved": 65,
+      "mean_toks": 136.7,
+      "tok_mult_greedy": 1.0,
+      "tok_mult_think": 0.3846586752208903,
+      "notes": ""
+    },
+    {
+      "name": "PAL Python (N=1)",
+      "acc": 0.46,
+      "solved": 46,
+      "mean_toks": 90.9,
+      "tok_mult_greedy": 0.6649597659107536,
+      "tok_mult_think": 0.25578254263042377,
+      "notes": ""
+    },
+    {
+      "name": "Self-Consistency Maj@4",
+      "acc": 0.7,
+      "solved": 70,
+      "mean_toks": 554.87,
+      "tok_mult_greedy": 4.059034381858083,
+      "tok_mult_think": 1.5613427880015758,
+      "notes": ""
+    },
+    {
+      "name": "SymPy-Filtered Maj@4",
+      "acc": 0.68,
+      "solved": 68,
+      "mean_toks": 554.87,
+      "tok_mult_greedy": 4.059034381858083,
+      "tok_mult_think": 1.5613427880015758,
+      "notes": ""
+    },
+    {
+      "name": "Self-Consistency Maj@8",
+      "acc": 0.71,
+      "solved": 71,
+      "mean_toks": 1105.4,
+      "tok_mult_greedy": 8.086320409656183,
+      "tok_mult_think": 3.110473296189994,
+      "notes": ""
+    },
+    {
+      "name": "SymPy-Filtered Maj@8",
+      "acc": 0.7,
+      "solved": 70,
+      "mean_toks": 1105.4,
+      "tok_mult_greedy": 8.086320409656183,
+      "tok_mult_think": 3.110473296189994,
+      "notes": ""
+    },
+    {
+      "name": "BF-Always-Think (256+160)",
+      "acc": 0.73,
+      "solved": 73,
+      "mean_toks": 355.38,
+      "tok_mult_greedy": 2.5997073884418436,
+      "tok_mult_think": 1.0,
+      "notes": "trunc=0"
+    },
+    {
+      "name": "Math-SCEB-Fast    (q75,PAL)",
+      "acc": 0.61,
+      "solved": 61,
+      "mean_toks": 175.34,
+      "tok_mult_greedy": 1.2826627651792246,
+      "tok_mult_think": 0.49338736000900446,
+      "notes": "exit=67 agree=11 thk=0"
+    },
+    {
+      "name": "Math-SCEB-Gate75  (q75,PAL+Th)",
+      "acc": 0.69,
+      "solved": 69,
+      "mean_toks": 257.89,
+      "tok_mult_greedy": 1.886539868324799,
+      "tok_mult_think": 0.72567392650121,
+      "notes": "exit=67 agree=11 thk=22"
+    },
+    {
+      "name": "Math-SCEB-Gate60  (q60,PAL+Th)",
+      "acc": 0.73,
+      "solved": 73,
+      "mean_toks": 296.61,
+      "tok_mult_greedy": 2.169787856620337,
+      "tok_mult_think": 0.8346277224379538,
+      "notes": "exit=53 agree=17 thk=30"
+    },
+    {
+      "name": "Math-SCEB-Full    (q50,PAL+Th)",
+      "acc": 0.73,
+      "solved": 73,
+      "mean_toks": 327.34,
+      "tok_mult_greedy": 2.394586686174104,
+      "tok_mult_think": 0.9210985424053125,
+      "notes": "exit=45 agree=19 thk=36"
+    },
+    {
+      "name": "Math-SCEB-Opt40   (q40,PAL+Th)",
+      "acc": 0.75,
+      "solved": 75,
+      "mean_toks": 354.38,
+      "tok_mult_greedy": 2.59239209948793,
+      "tok_mult_think": 0.9971861106421296,
+      "notes": "exit=36 agree=23 thk=41"
+    },
+    {
+      "name": "Math-SCEB-Think70 (q70,Thk)",
+      "acc": 0.71,
+      "solved": 71,
+      "mean_toks": 281.85,
+      "tok_mult_greedy": 2.061814191660571,
+      "tok_mult_think": 0.793094715515786,
+      "notes": "exit=63 agree=0 thk=37"
+    },
+    {
+      "name": "Math-SCEB-NoThink (q60,k=2+P)",
+      "acc": 0.66,
+      "solved": 66,
+      "mean_toks": 280.12,
+      "tok_mult_greedy": 2.0491587417703,
+      "tok_mult_think": 0.7882266869266701,
+      "notes": "exit=53 agree=17 thk=0"
+    },
+    {
+      "name": "Abl: No-EntGate   (always P+T)",
+      "acc": 0.75,
+      "solved": 75,
+      "mean_toks": 432.87,
+      "tok_mult_greedy": 3.1665691294806146,
+      "tok_mult_think": 1.218048286341381,
+      "notes": "exit=0 agree=46 thk=54"
+    },
+    {
+      "name": "Abl: No-PAL       (q60,k=4)",
+      "acc": 0.65,
+      "solved": 65,
+      "mean_toks": 422.2,
+      "tok_mult_greedy": 3.0885149963423557,
+      "tok_mult_think": 1.1880240868929033,
+      "notes": "exit=53 agree=0 thk=0"
+    },
+    {
+      "name": "Abl: RandomGate (63% exit)",
+      "acc": 0.67963,
+      "solved": 68,
+      "mean_toks": 268.25052,
+      "tok_mult_greedy": 1.9623300658376006,
+      "tok_mult_think": 0.7548272834712139,
+      "notes": "std=2.46%"
+    }
+  ],
+  "mcnemar": [
+    {
+      "a": "Math-SCEB-Gate60  (q60,PAL+Th)",
+      "b": "Greedy Fast CoT (N=1)",
+      "a_only": 12,
+      "b_only": 4,
+      "p_exact": 0.076812744140625,
+      "tok_savings_vs_b": 0.4608745490711708
+    },
+    {
+      "a": "Math-SCEB-Gate60  (q60,PAL+Th)",
+      "b": "Self-Consistency Maj@8",
+      "a_only": 9,
+      "b_only": 7,
+      "p_exact": 0.803619384765625,
+      "tok_savings_vs_b": 3.726779272445299
+    },
+    {
+      "a": "Math-SCEB-Gate60  (q60,PAL+Th)",
+      "b": "BF-Always-Think (256+160)",
+      "a_only": 5,
+      "b_only": 5,
+      "p_exact": 1.0,
+      "tok_savings_vs_b": 1.198138970365126
+    },
+    {
+      "a": "Math-SCEB-Opt40   (q40,PAL+Th)",
+      "b": "Greedy Fast CoT (N=1)",
+      "a_only": 15,
+      "b_only": 5,
+      "p_exact": 0.04138946533203125,
+      "tok_savings_vs_b": 0.3857441164851289
+    },
+    {
+      "a": "Math-SCEB-Opt40   (q40,PAL+Th)",
+      "b": "Self-Consistency Maj@8",
+      "a_only": 11,
+      "b_only": 7,
+      "p_exact": 0.480682373046875,
+      "tok_savings_vs_b": 3.11925052203849
+    },
+    {
+      "a": "Math-SCEB-Opt40   (q40,PAL+Th)",
+      "b": "BF-Always-Think (256+160)",
+      "a_only": 4,
+      "b_only": 2,
+      "p_exact": 0.6875,
+      "tok_savings_vs_b": 1.002821829674361
+    },
+    {
+      "a": "Math-SCEB-Full    (q50,PAL+Th)",
+      "b": "Self-Consistency Maj@8",
+      "a_only": 9,
+      "b_only": 7,
+      "p_exact": 0.803619384765625,
+      "tok_savings_vs_b": 3.376916967067881
+    },
+    {
+      "a": "Math-SCEB-Full    (q50,PAL+Th)",
+      "b": "BF-Always-Think (256+160)",
+      "a_only": 4,
+      "b_only": 4,
+      "p_exact": 1.0,
+      "tok_savings_vs_b": 1.0856601698539745
+    }
+  ]
+}
