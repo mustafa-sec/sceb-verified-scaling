@@ -19,7 +19,7 @@
 - **Execution boundaries and entry-point extraction:** Candidate execution uses an isolated Python child interpreter (`python -I`, 2s `RLIMIT_CPU`, temporary working directory) to limit CPU time without providing an OS-level filesystem sandbox. On MBPP-Sanitized-120, function names are extracted from `test_list[0]` via AST with a canonical-solution regex fallback in code that was unused across all 120 items.
 - **Exact generated-token accounting:** Every reported token total counts exact generated tokens across fast drafts, adversarial probes, CodeT test assertions, fast repairs, thinking traces, injected `</think>` delimiters, PAL scripts, differential trace verdicts, and retries, while excluding input and prefill prompt tokens. Archived `results/paired_outcomes_*.json` files store per-problem pass bits and integer generated-token counts rather than raw token-ID arrays.
 
-### Core Contributions
+### Contributions
 
 1. **Adaptive Two-Tier Verified Scaling (`SCEB-BF`):**
    - **Stage 1:** Fast non-thinking draft (`enable_thinking=False`) checked in a CPU-limited Python subprocess against public docstring assertions (HumanEval), `test_list[0]` (MBPP), or an AST+SymPy step checker (GSM8K), gated by zero-token mean negative log-likelihood ($\bar{\ell} = \frac{1}{T}\sum_t -\log p(y_t)$) calibrated from unsupervised quantiles over unlabeled evaluation drafts.
@@ -35,7 +35,7 @@
 
 ---
 
-## Key Benchmark Results (Exact Matched Generated Tokens)
+## Benchmark Results (Exact Matched Generated Tokens)
 
 ### 1. Full Unmodified HumanEval-164 (`Qwen3-1.7B-4bit`, `N = 164`)
 
@@ -122,7 +122,7 @@ All ten named theorems across five groups compile under Lean 4.36.0 (`Init`-only
 
 ---
 
-## One-Command Independent Verification
+## Independent Verification
 
 Requires Python 3.9.6+ (standard library only) and Lean 4.36.0 (`lake` + `leanchecker`):
 
